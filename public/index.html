@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Coco Ops Deck</title>
+<meta name="claude:search" content="A full-screen isometric 3D office where a rigged 3D assistant character walks, sits, waves and carries files between server, storage, mobile and connector stations. Click the floor or a station to give her work; drag to orbit, scroll to zoom. Warm ivory, honey-gold and black styling with glass telemetry panels. Similar to an agent office or ops dashboard diorama.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, warm, a little luxe: Coco's own office, not a toy space station
+IDEA: a sunlit ops loft in her colours, where the assistant physically does the work
+PICTURE: the full-bleed 3D room edge to edge, Coco walking, sitting and carrying files between stations
+COLOUR and TYPE: ivory and warm sand like her dress, honey-gold from her hair for live data, black glass from her sunglasses; Outfit + Inter
+LAYOUT: room fills the whole screen; glass panels float left and right and can be hidden; stacks under the scene on phones */
+:root{color-scheme:light;--ink:#2a211c;--mut:#7c6a5b;--glass:rgba(255,250,243,.8);--line:rgba(120,88,56,.18);--cy:#c9902f;--ye:#d9a55a;--pk:#d9744f;--gr:#7fa88b;--vi:#b9a07a;--bl:#d98f97;--dk:#1c1816}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{font:14px/1.45 Inter,system-ui,sans-serif;color:var(--ink);background:#efe3d2;overflow:hidden}
+#stage{position:fixed;inset:0;overflow:hidden;background:linear-gradient(180deg,#f6ecdf 0%,#ead9c3 100%)}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:pointer}
+#labels{position:absolute;inset:0;pointer-events:none}
+.lab{position:absolute;left:0;top:0;pointer-events:auto;cursor:pointer;background:rgba(28,24,22,.86);border:1px solid rgba(233,176,74,.35);border-radius:10px;padding:4px 9px 5px;white-space:nowrap;font:600 13px/1.2 Outfit,sans-serif;color:#fbf5ec;box-shadow:0 6px 18px rgba(60,40,20,.25);transition:border-color .2s}
+.lab small{display:block;font:500 12px/1.25 Inter,sans-serif;color:#e3cfae}
+.lab:hover{border-color:#e9b04a}
+.lab.alert{border-color:var(--pk);animation:pulse 1s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(217,116,79,.28)}}
+#bubble{position:absolute;left:0;top:0;pointer-events:none;background:#fffaf2;color:var(--ink);font:600 13px/1.2 Inter,sans-serif;padding:6px 10px;border-radius:12px;white-space:nowrap;box-shadow:0 6px 16px rgba(60,40,20,.22);opacity:0;transition:opacity .2s}
+#bubble::after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:#fffaf2}
+#bubble.on{opacity:1}
+.zoom{position:absolute;right:14px;bottom:14px;display:flex;gap:6px;z-index:3}
+#loading{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:12px 18px;border-radius:14px;background:var(--glass);border:1px solid var(--line);font:600 16px Outfit,sans-serif;color:var(--ink);pointer-events:none;z-index:4}
+#ui{position:fixed;inset:0;pointer-events:none}
+.panel{pointer-events:auto;background:var(--glass);border:1px solid var(--line);border-radius:18px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 14px 40px rgba(80,52,24,.16)}
+.col{position:absolute;top:14px;bottom:14px;display:flex;flex-direction:column;gap:12px;pointer-events:none;transition:transform .35s,opacity .35s}
+.colL{left:14px;width:282px}.colR{right:14px;width:318px}
+.colR .panel{overflow-y:auto;max-height:100%}
+body.bare .colL{transform:translateX(-110%);opacity:0}body.bare .colR{transform:translateX(110%);opacity:0}body.bare .hint{opacity:0}
+h1{font:700 26px/1.05 Outfit,sans-serif;margin:0;letter-spacing:.005em}
+h2{font:600 15px/1.2 Outfit,sans-serif;margin:0 0 8px;color:var(--ink)}
+.top{padding:14px 16px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.chip{font:600 12px/1 Outfit,sans-serif;padding:5px 8px;border-radius:999px;background:rgba(120,88,56,.1);color:var(--mut)}.chip.live{background:#1c1816;color:#f2cf8a}.chip.live::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#7fd08f;margin-right:6px}.chip.warn{background:#d9744f;color:#fff}
+.now{margin-top:10px;padding:9px 11px;border-radius:12px;background:#1c1816;color:#f7ecd9;display:grid;gap:2px}.now small{font:600 11px Outfit,sans-serif;color:#d9a55a}.now b{font:600 14px/1.3 Inter,sans-serif}.now span{font-size:12px;color:#c9b79c}
+#drop{position:absolute;inset:12px;border:2px dashed #c9902f;border-radius:20px;background:rgba(255,248,236,.6);display:none;place-items:center;font:600 18px Outfit,sans-serif;color:#7a5520;z-index:5;pointer-events:none}#drop.on{display:grid}
+#headline{margin:6px 0 0;color:var(--mut);font-size:13px}
+#headline b{color:#a5671f;font-weight:600}
+#tele{padding:12px;display:grid;gap:7px}
+.card{all:unset;box-sizing:border-box;display:grid;grid-template-columns:1fr auto;gap:3px 8px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.55);cursor:pointer;border:1px solid transparent}
+.card:hover,.card:focus-visible{border-color:var(--cy);outline:none}
+.ct{font-weight:600;font-size:13px;display:flex;align-items:center;gap:7px}
+.ct i{width:9px;height:9px;border-radius:3px;display:inline-block}
+.card b{font:600 14px Outfit,sans-serif;text-align:right;white-space:nowrap}
+.bar{grid-column:1/-1;height:6px;border-radius:4px;background:rgba(120,88,56,.12);overflow:hidden}
+.bar span{display:block;height:100%;border-radius:4px;transition:width .4s}
+.card small{grid-column:1/-1;color:var(--mut);font-size:12px}
+.logp{padding:12px 14px;flex:1;min-height:120px;display:flex;flex-direction:column}
+#log{list-style:none;margin:0;padding:0;overflow-y:auto;font-size:13px;flex:1}
+#log li{padding:4px 0;border-bottom:1px solid rgba(120,88,56,.1);color:#3d3129}
+#log time{color:#a5671f;font:500 12px Outfit,sans-serif;margin-right:6px}
+#ops{padding:14px;display:grid;gap:14px}
+.who{display:flex;gap:10px;align-items:center}
+.ava{width:44px;height:44px;border-radius:12px;background:linear-gradient(160deg,#f1d08f,#cf9a4c);flex:none;position:relative;overflow:hidden}
+.ava::before{content:"";position:absolute;left:9px;right:9px;top:17px;height:9px;border-radius:5px;background:#16141c}
+.ava::after{content:"";position:absolute;left:13px;right:13px;bottom:6px;height:11px;border-radius:50% 50% 6px 6px;background:#fbf6ee}
+.who p{margin:0;font-size:13px;color:var(--mut)}
+.who strong{font:600 16px Outfit,sans-serif;color:var(--ink)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+button,select{font:500 13px Inter,sans-serif;color:var(--ink)}
+.btn{min-height:40px;border-radius:11px;border:1px solid var(--line);background:rgba(255,255,255,.6);cursor:pointer;padding:6px 10px;text-align:left;display:flex;align-items:center;gap:7px}
+.btn:hover{background:#fff}
+.btn:focus-visible,select:focus-visible,.sw:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+.btn.pri{background:var(--dk);color:#f7e7c6;border-color:transparent;font-weight:600;justify-content:center}
+.btn.pri:hover{background:#3a302a}
+.btn.stop{border-color:rgba(217,116,79,.5)}
+.dot{width:8px;height:8px;border-radius:50%;flex:none}
+.zoom .btn{width:40px;justify-content:center;padding:0;font-size:17px;background:rgba(255,250,243,.85);backdrop-filter:blur(8px)}
+.xfer{display:grid;grid-template-columns:1fr auto 1fr;gap:6px;align-items:center}
+.xfer span{color:var(--mut)}
+select{min-height:40px;border-radius:10px;border:1px solid var(--line);background:#fffaf3;padding:0 8px;width:100%;font-size:16px}
+.row{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.row select{width:auto;flex:1}
+.sws{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.sw{all:unset;cursor:pointer;border-radius:12px;padding:6px 4px 7px;text-align:center;font-size:12px;color:var(--mut);border:1px solid var(--line);background:rgba(255,255,255,.5)}
+.sw i{display:block;width:26px;height:26px;margin:0 auto 4px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}
+.sw[aria-pressed=true]{border-color:var(--cy);color:var(--ink);background:rgba(233,176,74,.16)}
+.tog{display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;min-height:36px}
+.tog input{width:18px;height:18px;accent-color:#b8802a}
+.meter{height:8px;border-radius:5px;background:rgba(120,88,56,.12);overflow:hidden;margin-top:6px}
+.meter span{display:block;height:100%;background:linear-gradient(90deg,#e9c27a,#c9902f);transition:width .4s}
+.hint{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);pointer-events:none;background:rgba(28,24,22,.78);border-radius:999px;padding:7px 14px;font-size:12.5px;color:#e8d9c2;white-space:nowrap;transition:opacity .35s}
+.hint b{color:#fff;font-weight:600}
+.note{font-size:12px;color:var(--mut);margin:0}
+@media (max-width:1100px){.hint{display:none}}
+@media (max-width:900px){
+ body{overflow:auto;height:auto}
+ #stage{position:relative;height:68vh;min-height:380px}
+ #ui{position:static;padding:10px;display:grid;gap:10px}
+ .col{position:static;width:auto;display:contents}
+ .colR .panel{max-height:none}
+ .logp{max-height:260px}
+ #bare{display:none}
+}
+@media (prefers-reduced-motion:reduce){.lab.alert{animation:none}.col{transition:none}}
+</style>
+</head>
+<body>
+<div id="stage">
+ <canvas id="c" aria-label="3D office. Click the floor to move Coco, click a station to give her work."></canvas>
+ <div id="labels"></div>
+ <div id="bubble"></div>
+ <div class="zoom"><button class="btn" id="zin" aria-label="Zoom in">+</button><button class="btn" id="zout" aria-label="Zoom out">−</button><button class="btn" id="zreset" aria-label="Reset view">⟲</button><button class="btn" id="bare" aria-label="Hide or show panels (H)" title="Hide panels (H)">▣</button><button class="btn" id="fs" aria-label="Full screen (F)" title="Full screen (F)">⤢</button></div>
+ <div id="loading">Loading Coco…</div>
+ <div id="drop">Drop a .glb: a new model or extra animations</div>
+</div>
+<div id="ui">
+ <div class="col colL">
+  <header class="panel top"><h1>Coco's Ops Deck</h1><div class="chips"><span class="chip" id="liveChip">Simulated</span><span class="chip" id="brainChip">Brain: Muse</span></div><p id="headline">All stations nominal.</p></header>
+  <section class="panel" id="tele" aria-label="Station telemetry"></section>
+  <section class="panel logp"><h2>Activity</h2><ol id="log"></ol></section>
+ </div>
+ <div class="col colR">
+  <section class="panel" id="ops">
+   <div>
+    <div class="who"><div class="ava" aria-hidden="true"></div><div><strong>Coco</strong><p id="status">Idle in the office</p></div></div>
+    <div class="now" aria-live="polite"><small>Now</small><b id="nowTxt">Idle, waiting for work</b><span id="nowMeta"></span></div>
+    <div class="meter" title="Energy"><span id="energy"></span></div>
+    <p class="note" id="energyTxt" style="margin-top:4px">Energy 86%</p>
+   </div>
+   <div>
+    <h2>Give her work</h2>
+    <div class="grid2" id="acts">
+     <button class="btn" data-a="command"><span class="dot" style="background:var(--dk)"></span>Code at desk</button>
+     <button class="btn" data-a="server"><span class="dot" style="background:var(--pk)"></span>Run diagnostics</button>
+     <button class="btn" data-a="mobile"><span class="dot" style="background:var(--gr)"></span>Test devices</button>
+     <button class="btn" data-a="hub"><span class="dot" style="background:var(--vi)"></span>Patch connectors</button>
+     <button class="btn" data-a="lounge"><span class="dot" style="background:var(--ye)"></span>Recharge</button>
+     <button class="btn" data-a="wave">Wave hello</button>
+     <button class="btn" data-a="think">Think it over</button>
+     <button class="btn stop" data-a="stop">Stop</button>
+    </div>
+   </div>
+   <div>
+    <h2>Move files</h2>
+    <div class="xfer">
+     <select id="from" aria-label="From storage"></select><span>→</span><select id="to" aria-label="To storage"></select>
+    </div>
+    <div class="row" style="margin-top:7px">
+     <select id="count" aria-label="Number of files"><option value="1">1 file</option><option value="2" selected>2 files</option><option value="3">3 files</option><option value="5">5 files</option></select>
+     <button class="btn pri" id="xferGo">Transfer</button>
+    </div>
+   </div>
+   <div>
+    <h2>Character</h2>
+    <div class="row"><select id="modelSel" aria-label="Character model"></select><button class="btn" id="glbBtn" type="button">Add .glb</button></div>
+    <input type="file" id="glbIn" accept=".glb" multiple hidden>
+    <p class="note" id="clipList" style="margin-top:6px">Loading clips…</p>
+   </div>
+   <div>
+    <h2>Room light</h2>
+    <div class="sws" id="sws"></div>
+   </div>
+   <div>
+    <label class="tog"><input type="checkbox" id="rush"> Rush mode, she hurries everywhere</label>
+    <label class="tog"><input type="checkbox" id="auto"> Autopilot, she picks her own tasks</label>
+    <label class="tog"><input type="checkbox" id="follow"> Camera follows Coco</label>
+    <p class="note">Keys: WASD / arrows walk, Shift hurries, E works at the nearest station, 1 wave, 2 think, H hides panels, F full screen. Figures are simulated unless the chip says Live.</p>
+   </div>
+  </section>
+ </div>
+ <div class="hint"><b>Click</b> floor to walk · <b>double-click</b> to hurry · <b>click a station</b> to work · <b>drag</b> to orbit · <b>scroll</b> to zoom</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script>
+{
+const T=window.THREE;
+const stage=document.getElementById('stage'),canvas=document.getElementById('c'),loading=document.getElementById('loading');
+if(!T){loading.textContent='Could not load the 3D engine.';}
+else{
+const PI=Math.PI,V3=T.Vector3,rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const R=new T.WebGLRenderer({canvas,antialias:true,alpha:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
+const scene=new T.Scene();
+const cam=new T.OrthographicCamera(-1,1,1,-1,.1,200);
+const hemi=new T.HemisphereLight(0xfff6ea,0xb89c7c,.5);scene.add(hemi);
+const amb=new T.AmbientLight(0xffe9cf,.06);scene.add(amb);
+const sun=new T.DirectionalLight(0xfff0da,.72);sun.position.set(7,14,6);sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-10,right:10,top:10,bottom:-10,near:1,far:40});sun.shadow.bias=-.0006;sun.shadow.radius=4;scene.add(sun);
+const fillL=new T.DirectionalLight(0xffe2c4,.18);fillL.position.set(-6,5,9);scene.add(fillL);
+
+/* ---------- palette: Coco's colours (ivory dress, honey hair, black sunglasses) ---------- */
+const HONEY=0xdea341,TERRA=0xd9744f,SAGE=0x7fa88b,BLUSH=0xd98f97,INK=0x1c1816;
+const REMAP={0xb3a6ff:0xcdb497,0xf3f0ff:0xf4ebdf,0xf5f3ff:0xf7f0e6,0xffc93c:0xe9dccb,0x3ee8ff:HONEY,0x8f80ff:0xd8b06a,0x2a2466:0x221d1a,0x1a1640:0x14110f,0x3b3580:0x3a322c,0x3a3480:0x332b26,
+ 0x5df2a6:SAGE,0xffcc33:0xd9a55a,0xff5f9e:TERRA,0xe9e5ff:0xf3eadc,0xcaf3ff:0xfff1d6,0xffffff:0xfbf7f0,0xe7e2ff:0xeadfce,0x7d6cf0:0xb07a4a,0x5b4bc9:0x6b4a34,0x9e90ff:0xcfa57a,0xb0a4ff:0xc9ab86,
+ 0xcfc8ff:0xcbb79c,0xd8d2ff:0xcdb99e,0x8f86e8:0xd6c1a3,0xf1eeff:0xf3ece2,0xb9adff:0xf6efe4,0x8ef6ff:0xffe0a0,0x1d1a2e:0x1c1816,0x1c1a2c:0x161311,0xa99cff:0xd9c09a,0x9dffd0:0xd8f0dc,0xc4605c:0xc4605c};
+const C=c=>REMAP[c]??c;
+const mc={};
+function mat(c,o={},uniq){c=C(c);if(o.emissive!=null)o=Object.assign({},o,{emissive:C(o.emissive)});const k=c+JSON.stringify(o);if(!uniq&&mc[k])return mc[k];const m=new T.MeshStandardMaterial(Object.assign({color:c,roughness:.62,metalness:.04},o));if(!uniq)mc[k]=m;return m}
+const glow=(c,i=1,u)=>mat(c,{emissive:c,emissiveIntensity:i*.4,roughness:.4},u);
+function rboxG(w,h,d,r=.08){const b=Math.min(.035,h/4,w/4,d/4),w2=w-2*b,d2=d-2*b,rr=Math.max(.002,Math.min(r,w2/2-.002,d2/2-.002)),x=w2/2,y=d2/2,s=new T.Shape();
+ s.moveTo(-x+rr,-y);s.lineTo(x-rr,-y);s.quadraticCurveTo(x,-y,x,-y+rr);s.lineTo(x,y-rr);s.quadraticCurveTo(x,y,x-rr,y);s.lineTo(-x+rr,y);s.quadraticCurveTo(-x,y,-x,y-rr);s.lineTo(-x,-y+rr);s.quadraticCurveTo(-x,-y,-x+rr,-y);
+ const g=new T.ExtrudeGeometry(s,{depth:Math.max(.002,h-2*b),bevelEnabled:true,bevelThickness:b,bevelSize:b,bevelSegments:2,curveSegments:5});g.rotateX(-PI/2);g.translate(0,b,0);return g}
+function add(geo,m,x,y,z,p=scene,sh=true){const o=new T.Mesh(geo,m);o.position.set(x,y,z);if(sh){o.castShadow=true;o.receiveShadow=true}p.add(o);return o}
+const box=(w,h,d,m,x,y,z,p,r)=>add(rboxG(w,h,d,r),m,x,y,z,p);
+const cyl=(rt,rb,h,m,x,y,z,p,seg=24)=>add(new T.CylinderGeometry(rt,rb,h,seg),m,x,y,z,p);
+const SG=new T.SphereGeometry(1,16,12);
+const sph=(r,m,x,y,z,p)=>{const o=add(SG,m,x,y,z,p);o.scale.setScalar(r);return o};
+function canvasTex(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;const t=new T.CanvasTexture(c);return{c,x:c.getContext('2d'),t}}
+
+/* ---------- room ---------- */
+// the room runs past every screen edge: a wide oak floor and two tall walls
+const oak=canvasTex(512,512);{const x=oak.x;x.fillStyle='#a88a6a';x.fillRect(0,0,512,512);
+ for(let r=0;r<8;r++){const off=(r%2)*170;for(let k=-1;k<4;k++){const px=off+k*340;x.fillStyle=`hsl(${31+rnd(-3,3)},${30+rnd(-5,5)}%,${64+rnd(-5,4)}%)`;x.fillRect(px+2,r*64+2,336,60);
+  x.strokeStyle='rgba(110,70,35,.16)';x.lineWidth=1;for(let g=0;g<5;g++){x.beginPath();const gy=r*64+8+g*11+rnd(-2,2);x.moveTo(px+4,gy);x.bezierCurveTo(px+110,gy+rnd(-4,4),px+220,gy+rnd(-4,4),px+334,gy);x.stroke()}}}
+ oak.t.wrapS=oak.t.wrapT=T.RepeatWrapping;oak.t.repeat.set(30,30);oak.t.anisotropy=8;oak.t.needsUpdate=true}
+const floorM=new T.MeshStandardMaterial({map:oak.t,roughness:.78,metalness:0});
+const fl=add(new T.PlaneGeometry(160,160),floorM,40,-.001,40,scene,false);fl.rotation.x=-PI/2;fl.receiveShadow=true;
+// woven rug marks the working floor
+const rug=canvasTex(512,512);{const x=rug.x;x.fillStyle='#e7d9c4';x.fillRect(0,0,512,512);x.strokeStyle='rgba(160,115,60,.6)';x.lineWidth=6;x.strokeRect(14,14,484,484);x.lineWidth=2;x.strokeRect(30,30,452,452);
+ x.strokeStyle='rgba(185,140,80,.14)';x.lineWidth=1;for(let i=40;i<480;i+=16){x.beginPath();x.moveTo(i,30);x.lineTo(i,482);x.stroke();x.beginPath();x.moveTo(30,i);x.lineTo(482,i);x.stroke()}rug.t.needsUpdate=true}
+const rg=add(new T.PlaneGeometry(12.2,12.2),new T.MeshStandardMaterial({map:rug.t,roughness:.95}),.05,.004,.05,scene,false);rg.rotation.x=-PI/2;rg.receiveShadow=true;
+const wallM=mat(0xf3e9db,{roughness:.9}),wainM=mat(0xdcc8ad,{roughness:.85});
+box(.32,7.5,90,wallM,-6.34,0,38.5,scene,.04);box(90,7.5,.32,wallM,38.5,0,-6.34,scene,.04);
+// wainscot, gold rail, skirting
+box(.08,1.15,90,wainM,-6.14,0,38.5,scene,.02);box(90,1.15,.08,wainM,38.5,0,-6.14,scene,.02);
+box(.1,.05,90,glow(HONEY,.55),-6.1,1.15,38.5,scene,.02);box(90,.05,.1,glow(HONEY,.55),38.5,1.15,-6.1,scene,.02);
+box(.06,.04,12.4,glow(HONEY,1.1),-6.07,.05,.1);box(12.4,.04,.06,glow(HONEY,1.1),.1,.05,-6.07);
+box(.4,.12,90,mat(0xe3d3bd),-6.3,7.5,38.5,scene,.04);box(90,.12,.4,mat(0xe3d3bd),38.5,7.5,-6.3,scene,.04);
+// tall arched windows further along both walls, so the room keeps going off-screen
+const sky=canvasTex(128,256);{const g=sky.x.createLinearGradient(0,0,0,256);g.addColorStop(0,'#f6d7a8');g.addColorStop(.55,'#f3c7a0');g.addColorStop(1,'#e8b49a');sky.x.fillStyle=g;sky.x.fillRect(0,0,128,256);sky.x.fillStyle='rgba(255,248,232,.85)';sky.x.beginPath();sky.x.arc(80,150,22,0,7);sky.x.fill();sky.t.needsUpdate=true}
+const skyM=new T.MeshBasicMaterial({map:sky.t,toneMapped:false});
+for(const k of [9,15,21,27,33]){const a=add(new T.PlaneGeometry(2.2,4.2),skyM,-6.17,3.6,k,scene,false);a.rotation.y=PI/2;box(.12,4.4,2.4,mat(0xe3d3bd),-6.2,1.4,k,scene,.05);a.renderOrder=1;
+ const b=add(new T.PlaneGeometry(2.2,4.2),skyM,k,3.6,-6.17,scene,false);box(2.4,4.4,.12,mat(0xe3d3bd),k,1.4,-6.2,scene,.05);a.position.x=-6.12;b.position.z=-6.12}
+// window to space
+const win=canvasTex(256,256);{const g=win.x.createLinearGradient(0,0,0,256);g.addColorStop(0,'#1d1814');g.addColorStop(1,'#4a3526');win.x.fillStyle=g;win.x.fillRect(0,0,256,256);
+ for(let i=0;i<90;i++){win.x.fillStyle=`rgba(255,255,255,${rnd(.3,1)})`;win.x.fillRect(rnd(0,256),rnd(0,256),rnd(1,2.4),rnd(1,2.4))}
+ const pg=win.x.createRadialGradient(150,170,8,170,185,70);pg.addColorStop(0,'#fff0cf');pg.addColorStop(.6,'#f0be6e');pg.addColorStop(1,'#b8723e');win.x.fillStyle=pg;win.x.beginPath();win.x.arc(170,185,58,0,7);win.x.fill();
+ win.x.strokeStyle='rgba(255,230,180,.7)';win.x.lineWidth=4;win.x.beginPath();win.x.ellipse(170,185,95,18,-.25,0,7);win.x.stroke();win.t.needsUpdate=true}
+box(2.7,2.4,.14,mat(0x2a2466,{metalness:.3,roughness:.4}),-.1,.8,-6.2);
+add(new T.PlaneGeometry(2.4,2.1),new T.MeshBasicMaterial({map:win.t,toneMapped:false}),-.1,1.85,-6.12,scene,false);
+box(.06,2.1,.05,mat(0x2a2466),-.1,.8,-6.1);box(2.4,.06,.05,mat(0x2a2466),-.1,1.85,-6.1);
+// left wall holo chart
+const chart=canvasTex(512,280);
+add(new T.PlaneGeometry(2.8,1.53),new T.MeshBasicMaterial({map:chart.t,transparent:true}),-6.16,2.25,-2.3,scene,false).rotation.y=PI/2;
+box(.05,1.65,2.95,glow(0x3ee8ff,.5),-6.19,1.42,-2.3);
+// porthole above racks
+const port=cyl(.42,.42,.1,mat(0x2a2466),-3.5,2.95,-6.15);port.rotation.x=PI/2;
+const portIn=add(new T.CircleGeometry(.33,32),new T.MeshBasicMaterial({map:win.t,toneMapped:false}),-3.5,2.95,-6.09,scene,false);
+
+/* ---------- server core ---------- */
+const ledM=[glow(0x5df2a6,1.5),glow(0x3ee8ff,1.5),mat(0x3b3580),glow(0xffcc33,1.4),glow(0xff5f9e,1.5)];
+const leds=[],LEDG=new T.BoxGeometry(.05,.035,.02);
+[-4.9,-4,-3.1,-2.2].forEach(x=>{box(.8,2.2,.8,mat(0x2a2466,{roughness:.4,metalness:.3}),x,0,-5.35,scene,.06);
+ box(.66,1.95,.04,mat(0x1a1640),x,.12,-4.97,scene,.02);box(.8,.05,.8,glow(0x3ee8ff,1.1),x,2.2,-5.35);
+ for(let r=0;r<9;r++){box(.56,.07,.03,mat(0x3a3480),x+.06,.3+r*.2,-4.93,scene,.01);
+  for(let c=0;c<3;c++){const l=add(LEDG,ledM[(Math.random()*3)|0],x-.25+c*.06,.335+r*.2,-4.91,scene,false);leds.push(l)}}});
+const rackHolo=canvasTex(256,160);
+const rackPanel=add(new T.PlaneGeometry(1.1,.68),new T.MeshBasicMaterial({map:rackHolo.t,transparent:true,opacity:.75,side:T.DoubleSide,depthWrite:false}),-3.5,1.35,-4.62,scene,false);
+rackPanel.rotation.x=-.25;
+
+/* ---------- vault A (hot storage silos) ---------- */
+const cores=[],coreG=new T.CylinderGeometry(.24,.24,1,20);coreG.translate(0,.5,0);
+[2.2,3.3,4.4].forEach(x=>{cyl(.5,.52,.2,mat(0xe9e5ff),x,.1,-5.2);cyl(.48,.48,.18,mat(0xe9e5ff),x,2.06,-5.2);cyl(.12,.12,.12,glow(0x3ee8ff,1.2),x,2.2,-5.2);
+ const c=add(coreG,glow(0x3ee8ff,1),x,.2,-5.2);cores.push(c);
+ const gl=cyl(.43,.43,1.78,mat(0xcaf3ff,{transparent:true,opacity:.26,roughness:.08,metalness:.1}),x,1.08,-5.2,scene,32);gl.castShadow=false;gl.renderOrder=2});
+
+/* ---------- vault B (cold archive shelves) ---------- */
+const shelfM=mat(0xffffff);
+box(.72,2.3,3.5,mat(0xe7e2ff),-5.66,0,1.5,scene,.04);
+const tabs=[],binderCols=[0x7d6cf0,0x5b4bc9,0xffcc33,0x9e90ff];
+for(let s=0;s<3;s++){box(.74,.05,3.4,shelfM,-5.6,.22+s*.72,1.5,scene,.02);
+ for(let b=0;b<8;b++){const z=.18+b*.38;box(.5,.5,.14,mat(binderCols[(b+s)%4]),-5.62,.27+s*.72,z,scene,.03);
+  const t=add(new T.BoxGeometry(.02,.12,.08),mat(0x3b3580),-5.36,.5+s*.72,z,scene,false);tabs.push(t)}}
+
+/* ---------- mobile lab ---------- */
+box(2.2,.07,.86,mat(0xffffff),4,.72,2.4,scene,.04);
+box(.52,.72,.8,mat(0xe7e2ff),4.8,0,2.4,scene,.04);[0,1,2].forEach(i=>box(.44,.02,.02,mat(0x9e90ff),4.8,.18+i*.22,2.81));
+cyl(.03,.03,.72,mat(0xcfc8ff),3.05,.36,2.05);cyl(.03,.03,.72,mat(0xcfc8ff),3.05,.36,2.75);
+const devScreens=[];
+[[3.35,2.3,.3],[3.75,2.5,-.2],[4.15,2.3,.15],[4.6,2.45,0]].forEach(([x,z,r],i)=>{const big=i===3;const d=box(big?.44:.2,.03,big?.32:.36,mat(0x1d1a2e,{roughness:.3}),x,.79,z,scene,.03);d.rotation.y=r;
+ const s=add(new T.PlaneGeometry(big?.38:.16,big?.26:.3),glow(0x5df2a6,1,true),0,.035,0,d,false);s.rotation.x=-PI/2;devScreens.push(s)});
+const holo=new T.Group();holo.position.set(4,1.55,2.4);scene.add(holo);
+{const pg=new T.BoxGeometry(.34,.62,.04);holo.add(new T.Mesh(pg,new T.MeshBasicMaterial({color:SAGE,transparent:true,opacity:.22,depthWrite:false})));
+ holo.add(new T.LineSegments(new T.EdgesGeometry(pg),new T.LineBasicMaterial({color:0xd8f0dc})));
+ const ring=add(new T.TorusGeometry(.32,.012,6,40),glow(0x5df2a6,1.4),4,.84,2.4,scene,false);ring.rotation.x=PI/2}
+
+/* ---------- command desk (like the reference) ---------- */
+box(3.3,.03,2.5,mat(0x8f86e8,{roughness:1}),-1.4,0,3.25,scene,.4);
+box(2.3,.07,.9,mat(0xffffff),-1.4,.72,2.9,scene,.04);
+box(.55,.72,.84,mat(0xffffff),-2.35,0,2.9,scene,.04);[0,1,2].forEach(i=>box(.47,.02,.02,mat(0xb0a4ff),-2.35,.18+i*.22,3.33));
+cyl(.03,.03,.72,mat(0xd8d2ff),-.35,.36,2.55);cyl(.03,.03,.72,mat(0xd8d2ff),-.35,.36,3.25);
+cyl(.025,.025,.25,mat(0xd8d2ff),-1.4,.9,2.62);box(.3,.02,.18,mat(0xd8d2ff),-1.4,.79,2.62);
+const mon=box(1.05,.64,.05,mat(0x1c1a2c,{roughness:.3,metalness:.3}),-1.4,.98,2.6,scene,.03);
+const scr=canvasTex(512,300);
+add(new T.PlaneGeometry(.97,.56),new T.MeshBasicMaterial({map:scr.t}),0,.32,.03,mon,false);
+box(.6,.025,.2,mat(0xf1eeff),-1.4,.79,3.05,scene,.02);
+box(.2,.18,.2,mat(0xffcc33),-.6,.79,2.8,scene,.03);box(.24,.06,.24,mat(0xff5f9e),-.6,.97,2.8,scene,.03);
+cyl(.05,.045,.11,mat(0xffffff),-2.05,.84,3.05);
+// chair
+const chair=new T.Group();chair.position.set(-1.4,0,3.85);scene.add(chair);
+cyl(.04,.04,.36,mat(0x9e90ff),0,.24,0,chair);for(let i=0;i<5;i++){const a=i/5*PI*2;const l=box(.06,.04,.3,mat(0x7d6cf0),Math.sin(a)*.14,.03,Math.cos(a)*.14,chair,.02);l.rotation.y=a}
+box(.56,.1,.56,mat(0xffcc33),0,.42,0,chair,.1);box(.52,.6,.1,mat(0xffcc33),0,.55,.26,chair,.08);
+
+/* ---------- connector hub ---------- */
+const hub=new T.Group();hub.position.set(1.2,0,-1);scene.add(hub);
+cyl(1.05,1.12,.16,mat(0xffffff),0,.08,0,hub,48);
+const hubRing=add(new T.TorusGeometry(.92,.035,8,64),glow(0x3ee8ff,1.5,true),0,.17,0,hub,false);hubRing.rotation.x=PI/2;
+cyl(.3,.42,.9,mat(0x2a2466,{metalness:.4,roughness:.35}),0,.6,0,hub);
+const hubCore=sph(.26,glow(0x8ef6ff,1.6,true),0,1.36,0,hub);
+const orb1=add(new T.TorusGeometry(.52,.018,6,48),glow(0xffcc33,1.4),0,1.36,0,hub,false),orb2=add(new T.TorusGeometry(.68,.016,6,48),glow(0xff5f9e,1.3),0,1.36,0,hub,false);
+const cableTo=[['server',-2.6,-4.5],['vaultA',2.7,-4.4],['vaultB',-5,1.6],['mobile',3.1,1.9],['command',-.6,2.4]];
+const cables=cableTo.map(([id,x,z])=>{const c=new V3(1.2,.03,-1),t=new V3(x,.03,z),d=t.clone().sub(c).normalize();
+ const a=c.clone().add(d.clone().multiplyScalar(1.1)),m=a.clone().lerp(t,.5).add(new V3(-d.z,0,d.x).multiplyScalar(.35));
+ const curve=new T.CatmullRomCurve3([a,m,t]);const m2=glow(0x3ee8ff,1.1,true);
+ add(new T.TubeGeometry(curve,40,.035,6),m2,0,0,0,scene,false);add(new T.CylinderGeometry(.09,.09,.04,16),m2,x,.02,z,scene,false);
+ const pk=[0,1,2].map(i=>add(SG,glow(0xffffff,2),0,0,0,scene,false));pk.forEach(p=>p.scale.setScalar(.055));
+ return{id,curve,m:m2,pk,up:true}});
+
+/* ---------- lounge ---------- */
+cyl(.72,.76,.45,mat(0xffcc33),-4.5,.225,5.2,scene,32);cyl(.64,.64,.1,mat(0xb9adff),-4.5,.5,5.2,scene,32);
+{const g=new T.CylinderGeometry(.74,.74,.6,32,1,true,3*PI/4,PI);const b=add(g,new T.MeshStandardMaterial({color:0xd9a55a,roughness:.62,side:T.DoubleSide}),-4.5,.75,5.2)}
+cyl(.28,.28,.04,mat(0xffffff),-3.4,.52,5.6);cyl(.04,.06,.5,mat(0xd8d2ff),-3.4,.25,5.6);cyl(.06,.05,.1,mat(0xff5f9e),-3.35,.59,5.55);
+
+/* ---------- plants ---------- */
+function plant(x,z,s=1){const g=new T.Group();g.position.set(x,0,z);g.scale.setScalar(s);scene.add(g);cyl(.22,.16,.4,mat(0x7d6cf0),0,.2,0,g);cyl(.2,.2,.04,mat(0x5a4a3a),0,.39,0,g);
+ for(let i=0;i<11;i++){const a=i/11*PI*2+rnd(-.2,.2),t=rnd(.25,.6);const l=add(SG,mat(i%2?0x4cc26a:0x3aa85a),Math.cos(a)*.12,.62+rnd(-.05,.12),Math.sin(a)*.12,g);l.scale.set(.06,.3,.025);l.rotation.set(Math.sin(a)*t,-a,-Math.cos(a)*t)}}
+plant(-.25,-5.55,1.1);plant(-3.1,2.9);plant(5.6,5.6,1.2);plant(5.6,-3.9);
+
+/* ---------- file docks ---------- */
+const FC={server:TERRA,vaultA:HONEY,vaultB:BLUSH,mobile:SAGE};
+const fileM={};Object.entries(FC).forEach(([k,c])=>fileM[c]=mat(c,{emissive:c,emissiveIntensity:.45,roughness:.35}));
+const FILEG=rboxG(.2,.2,.2,.04),MAXF=12;
+const DOCKS={server:[-1.35,-5.2],vaultA:[1.2,-5.15],vaultB:[-5.55,3.9],mobile:[5.55,3.6]};
+const files={server:[FC.server,FC.server],vaultA:Array(6).fill(FC.vaultA),vaultB:Array(3).fill(FC.vaultB),mobile:[FC.mobile]};
+const stacks={};
+Object.entries(DOCKS).forEach(([id,[x,z]])=>{box(.62,.2,.62,mat(0x2a2466,{metalness:.3,roughness:.4}),x,0,z,scene,.06);box(.66,.03,.66,glow(FC[id],.9),x,.2,z,scene,.04);
+ const g=new T.Group();g.position.set(x,.23,z);scene.add(g);stacks[id]=g});
+function rebuild(id){const g=stacks[id];while(g.children.length)g.remove(g.children[0]);
+ files[id].slice(0,MAXF).forEach((c,k)=>{const L=(k/4)|0,q=k%4;add(FILEG,fileM[c],((q%2)-.5)*.23,L*.215,(((q/2)|0)-.5)*.23,g)})}
+Object.keys(DOCKS).forEach(rebuild);
+
+/* ---------- Coco: rigged model (Tripo mesh + Mixamo clips). Models and clips are swappable at runtime ---------- */
+const G={root:new T.Group(),inner:new T.Group(),model:null,mixer:null,acts:{},w:{},bones:{},stride:{},hip0:{},scale:1,restHip:0,ready:false,fade:null,cur:''};
+G.root.add(G.inner);scene.add(G.root);
+G.carry=add(rboxG(.26,.24,.24,.05),fileM[HONEY],0,1.02,.34,G.root);G.carry.visible=false;
+G.phone=box(.08,.15,.014,mat(0x111111,{roughness:.25,metalness:.4}),0,0,0,scene,.02);G.phone.visible=false;
+add(new T.PlaneGeometry(.066,.13),glow(SAGE,1.2),0,.075,.009,G.phone,false);
+const halo=add(new T.RingGeometry(.36,.42,40),new T.MeshBasicMaterial({color:0xc9902f,transparent:true,opacity:.55,depthWrite:false}),0,.012,0,G.root,false);halo.rotation.x=-PI/2;
+const her={x:.5,z:1.8,h:PI/4,wantH:PI/4,speed:0,ph:0,carry:null,energy:86};
+const HEIGHT=1.86,SEAT=.53;
+// Each pose lists clip names in order of preference; the first one loaded wins. Drop in a clip with one of
+// these names (file "Running.fbx" -> run... see tools/build-coco.mjs) and Coco starts using it, no code change.
+const ANIM={idle:['idle'],walk:['walk','walking'],run:['run','running','jog','jogging','walk','walking'],
+ sitType:['sitting_typing','sit_typing','typing','sit','sitting'],sitRest:['sit','sitting','sitting_idle'],
+ standType:['standing_typing','typing_standing','idle'],crouch:['pick_up','pickup','picking_up','crouch','idle'],plug:['kneeling','kneel','pick_up','picking_up','idle'],
+ wave:['wave','waving'],cheer:['cheer','cheering','victory','wave','waving'],think:['thinking','think','idle'],phone:['texting','phone','talking_on_phone','idle'],wait:['waiting','wait','idle']};
+const ONCE=/^(pick_up|pickup|picking_up|cheer|cheering|victory)$/;   // one-shot clips restart from frame 0
+const LIB={};   // clip library, independent of the model: name -> {clip, srcHip}
+const MODELS=[];  // [{name, gltf}]
+const norm=s=>String(s).toLowerCase().replace(/\.[a-z0-9]+$/,'').replace(/^[0-9a-f]{8}-/,'').replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'');
+const restHipOf=root=>{let y=0;root.traverse(o=>{if(!y&&/Hips$/.test(o.name.replace(/[:.]/g,'')))y=o.position.y});return y};
+function clipFor(p){for(const n of ANIM[p]||ANIM.idle)if(G.acts[n])return n;return G.acts.idle?'idle':Object.keys(G.acts)[0]}
+function clipDur(p,min){const n=clipFor(p),a=G.acts[n];return a?Math.max(min,a.getClip().duration*.85):min}
+function addClips(gltf,file){const srcHip=restHipOf(gltf.scene),added=[];
+ gltf.animations.forEach((a,i)=>{let n=norm(a.name);if(!n||/^(mixamo_com|take_?\d*|armature.*|animation_?\d*|default)$/.test(n))n=norm(file)+(gltf.animations.length>1?'_'+i:'');
+  LIB[n]={clip:a,srcHip};added.push(n);if(G.model)bindClip(n)});
+ return added}
+function bindClip(n){const {clip,srcHip}=LIB[n],ratio=srcHip&&G.restHip?G.restHip/srcHip:1,c=clip.clone();
+ c.tracks.forEach(t=>{if(/Hips\.position$/.test(t.name)){const v=t.values,x0=v[0],z0=v[2],L=v.length;
+   G.stride[n]=Math.hypot(v[L-3]-x0,v[L-1]-z0)*ratio*G.scale/Math.max(.01,c.duration);   // metres per clip-second, for foot-locked walking
+   G.hip0[n]=v[1]*ratio*G.scale;
+   for(let i=0;i<L;i+=3){v[i]=x0*ratio;v[i+1]*=ratio;v[i+2]=z0*ratio}}});   // the deck moves her; the clip stays in place
+ if(G.acts[n])G.acts[n].stop();
+ const a=G.mixer.clipAction(c);if(ONCE.test(n)){a.setLoop(T.LoopOnce);a.clampWhenFinished=true}
+ a.play();a.setEffectiveWeight(G.w[n]||0);G.acts[n]=a;G.w[n]=G.w[n]||0}
+function setOpacity(root,o){root.traverse(x=>{if(x.isMesh&&x.material){x.material.transparent=o<1;x.material.opacity=o;x.material.depthWrite=o>.5}})}
+function bindModel(entry){const m=entry.gltf.scene;if(G.model===m)return;
+ m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false;const mm=o.material;if(mm&&!mm.userData.prepped){mm.userData.prepped=1;mm.metalness=0;mm.roughness=.72;if(mm.map){mm.map.anisotropy=4;mm.map.encoding=T.LinearEncoding;mm.needsUpdate=true}}}});
+ m.scale.setScalar(1);m.position.set(0,0,0);m.updateMatrixWorld(true);
+ const bb=new T.Box3().setFromObject(m),s=HEIGHT/Math.max(1e-6,bb.max.y-bb.min.y);m.scale.setScalar(s);m.position.y=-bb.min.y*s;
+ const old=G.model?{model:G.model,mixer:G.mixer}:null,oldActs=G.acts;
+ G.model=m;G.scale=s;G.restHip=restHipOf(m);G.bones={};m.traverse(o=>{if(o.isBone)G.bones[o.name.replace(/[:.]/g,'')]=o});
+ G.mixer=new T.AnimationMixer(m);G.acts={};G.stride={};G.hip0={};
+ Object.keys(LIB).forEach(bindClip);
+ for(const n in oldActs)if(G.acts[n])G.acts[n].time=oldActs[n].time%G.acts[n].getClip().duration;   // pick up mid-stride, no pop
+ if(!Object.keys(G.w).some(n=>G.w[n]>0)&&G.acts.idle)G.w.idle=1;
+ G.inner.add(m);G.cur=entry.name;
+ if(old){setOpacity(m,0);G.fade={old,t:0}}   // crossfade: new model fades in while the old one fades out
+ G.ready=true;renderCharUI()}
+function ingest(gltf,file,{select=true,builtIn=false}={}){let skinned=false;gltf.scene.traverse(o=>{if(o.isSkinnedMesh)skinned=true});
+ const added=addClips(gltf,file);
+ if(skinned){const name=builtIn?'Coco':norm(file).replace(/_/g,' ')||'Model';MODELS.push({name,gltf});if(select||!G.model)bindModel(MODELS[MODELS.length-1]);log(`Model ready: ${name}${added.length?` (+${added.length} clip${added.length>1?'s':''})`:''}.`)}
+ else if(added.length)log(`Animation${added.length>1?'s':''} added: ${added.join(', ')}.`);
+ else log(`${file}: no model or animation found.`);
+ renderCharUI()}
+const MODEL_SRC=/claude/.test(location.hostname)?['/_blob/f01b9082953b8e33d9b20941f3584bd2','coco.glb']:['coco.glb','/_blob/f01b9082953b8e33d9b20941f3584bd2'];
+const GL=T.GLTFLoader?new T.GLTFLoader():null;
+function loadCoco(i){GL.load(MODEL_SRC[i],g=>{ingest(g,'coco',{builtIn:true});loading.remove();log('Coco is in the office.');loadExtras()},
+ e=>{if(e.total)loading.textContent=`Loading Coco… ${Math.round(e.loaded/e.total*100)}%`},
+ err=>{if(i+1<MODEL_SRC.length)loadCoco(i+1);else{loading.textContent='Could not load Coco’s 3D model.';console.error(err)}})}
+// Optional, self-hosted deck: anims/manifest.json = ["anims/extra.glb", ...] (clips-only or full models)
+function loadExtras(){fetch('anims/manifest.json').then(r=>r.ok?r.json():[]).then(list=>{if(!Array.isArray(list))return;
+ list.filter(f=>typeof f==='string'&&/^[\w\-./]+\.glb$/i.test(f)&&!f.includes('..')).forEach(f=>GL.load(f,g=>ingest(g,f.split('/').pop(),{select:false}),undefined,()=>log(`Could not load ${f}.`)))}).catch(()=>{})}
+if(GL)loadCoco(0);else loading.textContent='Could not load the 3D model loader.';
+function loadFiles(list){[...list].forEach(f=>{if(!/\.glb$/i.test(f.name)){log(`${f.name}: only .glb files can be loaded.`);return}
+ f.arrayBuffer().then(b=>GL.parse(b,'',g=>ingest(g,f.name),e=>log(`${f.name}: could not read it (${e&&e.message||'bad file'}).`)))})}
+
+/* ---------- walk grid + A* ---------- */
+const N=50,X0=-6.1,CS=.25,blocked=new Uint8Array(N*N),ix=(i,j)=>j*N+i;
+const OBS=[[-5.35,-5.9,-1.75,-4.9],[-1.7,-5.55,-1,-4.85],[1.65,-5.75,4.95,-4.65],[.85,-5.5,1.55,-4.8],[-.55,-5.85,.05,-5.25],[-6.1,-.25,-5.25,3.25],[-5.9,3.55,-5.2,4.25],[-3.7,5.3,-3.1,5.9],
+ [-2.55,2.45,-.25,3.35],[-3.4,2.6,-2.8,3.2],[2.9,1.97,5.1,2.83],[5.2,3.25,5.9,3.95],[5.3,5.3,5.9,5.9],[5.3,-4.2,5.9,-3.6],[.15,-2.05,2.25,.05]];
+for(let j=0;j<N;j++)for(let i=0;i<N;i++){const x=X0+(i+.5)*CS,z=X0+(j+.5)*CS;let b=x<-5.95||x>6.25||z<-5.95||z>6.25;
+ for(const o of OBS)if(x>o[0]-.28&&x<o[2]+.28&&z>o[1]-.28&&z<o[3]+.28)b=true;blocked[ix(i,j)]=b?1:0}
+const cellOf=(x,z)=>[clamp(Math.floor((x-X0)/CS),0,N-1),clamp(Math.floor((z-X0)/CS),0,N-1)];
+const ctr=(i,j)=>[X0+(i+.5)*CS,X0+(j+.5)*CS];
+const free=(x,z)=>{const i=Math.floor((x-X0)/CS),j=Math.floor((z-X0)/CS);return i>=0&&j>=0&&i<N&&j<N&&!blocked[ix(i,j)]};
+function nearestFree(i,j){let best=null,bd=1e9;for(let r=1;r<12&&!best;r++)for(let a=-r;a<=r;a++)for(let b=-r;b<=r;b++){const p=i+a,q=j+b;if(p<0||q<0||p>=N||q>=N||blocked[ix(p,q)])continue;const d=a*a+b*b;if(d<bd){bd=d;best=[p,q]}}return best}
+function los(a,b){const d=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.ceil(d/.08);for(let k=1;k<n;k++){const t=k/n;if(!free(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t))return false}return true}
+const NB=[[1,0,1],[-1,0,1],[0,1,1],[0,-1,1],[1,1,1.414],[1,-1,1.414],[-1,1,1.414],[-1,-1,1.414]];
+function findPath(sx,sz,tx,tz){let[si,sj]=cellOf(sx,sz),[ti,tj]=cellOf(tx,tz);
+ if(blocked[ix(ti,tj)]){const n=nearestFree(ti,tj);if(!n)return null;[ti,tj]=n;[tx,tz]=ctr(ti,tj)}
+ if(blocked[ix(si,sj)]){const n=nearestFree(si,sj);if(n)[si,sj]=n}
+ const S=ix(si,sj),Gl=ix(ti,tj),g=new Float32Array(N*N).fill(1e9),f=new Float32Array(N*N).fill(1e9),came=new Int32Array(N*N).fill(-1),closed=new Uint8Array(N*N),hh=(i,j)=>Math.hypot(i-ti,j-tj);
+ g[S]=0;f[S]=hh(si,sj);const open=[S];
+ while(open.length){let bi=0;for(let k=1;k<open.length;k++)if(f[open[k]]<f[open[bi]])bi=k;const cu=open[bi];open[bi]=open[open.length-1];open.pop();
+  if(cu===Gl)break;if(closed[cu])continue;closed[cu]=1;const ci=cu%N,cj=(cu/N)|0;
+  for(const[di,dj,w]of NB){const ni=ci+di,nj=cj+dj;if(ni<0||nj<0||ni>=N||nj>=N)continue;const n=ix(ni,nj);if(blocked[n]||closed[n])continue;
+   if(di&&dj&&(blocked[ix(ci+di,cj)]||blocked[ix(ci,cj+dj)]))continue;const ng=g[cu]+w;if(ng<g[n]){g[n]=ng;f[n]=ng+hh(ni,nj);came[n]=cu;open.push(n)}}}
+ if(Gl!==S&&came[Gl]<0)return null;
+ const pts=[];for(let c=Gl;c!==-1;c=c===S?-1:came[c])pts.unshift(ctr(c%N,(c/N)|0));
+ pts[0]=[sx,sz];pts.push([tx,tz]);
+ const out=[];let i=0;while(i<pts.length-1){let j=pts.length-1;while(j>i+1&&!los(pts[i],pts[j]))j--;out.push(pts[j]);i=j}return out}
+
+/* ---------- simulation state ---------- */
+const S={cpu:74,temp:48,devices:9,devTotal:12,commits:0,moved:0,diag:false,coding:false,patching:false,auto:false,rush:false,follow:false,cpuHist:Array(40).fill(70)};
+const ZONES={
+ server:{name:'Server Core',spot:[-3.5,-4.2],h:PI,dock:[-1.35,-4.35],dh:PI,lab:[-3.5,2.75,-5.3],col:'#ff5f9e'},
+ vaultA:{name:'Vault A · hot storage',spot:[3.3,-3.95],h:PI,dock:[1.2,-4.3],dh:PI,lab:[3.3,2.65,-5.2],col:'#3ee8ff'},
+ vaultB:{name:'Vault B · cold archive',spot:[-4.5,1.5],h:-PI/2,dock:[-4.7,3.9],dh:-PI/2,lab:[-5.6,2.75,1.5],col:'#d98f97'},
+ mobile:{name:'Mobile Lab',spot:[4,1.45],h:0,dock:[4.8,3.6],dh:PI/2,lab:[4.4,1.2,2.6],col:'#5df2a6'},
+ hub:{name:'Connector Hub',spot:[1.2,.5],h:PI,lab:[1.2,2.1,-1],col:'#a99cff'},
+ command:{name:'Command Desk',spot:[-1.4,3.85],h:PI,lab:[-1.4,1.85,2.9],col:'#ffffff'},
+ lounge:{name:'Recharge Pod',spot:[-4.5,5.2],h:PI/4,lab:[-4.5,1.6,5.2],col:'#ffcc33'}};
+const STORES=['vaultA','vaultB','server','mobile'];
+
+/* ---------- log ---------- */
+const logEl=document.getElementById('log'),logs=[];
+function log(m){const d=new Date(),t=[d.getHours(),d.getMinutes(),d.getSeconds()].map(n=>String(n).padStart(2,'0')).join(':');logs.unshift({t,m});logs.length=Math.min(logs.length,40);
+ logEl.innerHTML=logs.map(l=>`<li><time>${l.t}</time>${l.m}</li>`).join('')}
+
+/* ---------- task queue ---------- */
+const Q=[];let cur=null,pose='idle',idlePose='idle',idleT=0,bubbleTxt='';
+function cancel(){Q.length=0;cur=null;S.diag=S.coding=S.patching=false;G.phone.visible=false}
+function run(steps,msg){cancel();Q.push(...steps);if(msg)log(msg);idleT=0}
+const go=(x,z,r)=>({k:'go',x,z,run:r??S.rush});
+function goZone(id,r,dock){const z=ZONES[id],p=dock?z.dock:z.spot;return[go(p[0],p[1],r),{k:'face',h:dock?z.dh:z.h}]}
+const act=(pose,dur,o={})=>Object.assign({k:'act',pose,dur},o);
+function pickup(id,r){return[...goZone(id,r,true),act('crouch',clipDur('crouch',.75),{bubble:'Grabbing a file',start(){if(her.carry){log('Hands full — drop the current file first.');cancel()}else if(!files[id].length){log(`${ZONES[id].name} is empty.`);cancel()}},
+ end(){her.carry=files[id].pop();rebuild(id);G.carry.material=fileM[her.carry]}})]}
+function drop(id,r){return[...goZone(id,r,true),act('crouch',clipDur('crouch',.75),{bubble:'Docking file',start(){if(!her.carry)cancel()},
+ end(){if(files[id].length>=MAXF){log(`${ZONES[id].name} is full — still holding the file.`);return}files[id].push(her.carry);her.carry=null;rebuild(id);S.moved++}})]}
+function fileOp(id){if(her.carry)run(drop(id),`Docking file at ${ZONES[id].name}.`);else run(pickup(id),`Fetching a file from ${ZONES[id].name}.`)}
+function transfer(a,b,n){if(a===b){log('Pick two different storages.');return}const st=[];if(her.carry)st.push(...drop(b));
+ for(let i=0;i<n;i++)st.push(...pickup(a),...drop(b),{k:'do',fn(){log(`File ${i+1}/${n} moved: ${ZONES[a].name} → ${ZONES[b].name}.`)}});
+ run(st,`Transfer job: ${n} file${n>1?'s':''} from ${ZONES[a].name} to ${ZONES[b].name}.`)}
+function doZone(id){
+ if(id==='vaultA'||id==='vaultB'){fileOp(id);return}
+ if(id==='server')run([...goZone('server'),act('standType',3.4,{bubble:'Running diagnostics…',start(){S.diag=true},end(){S.diag=false;S.cpu=Math.max(16,S.cpu-36);log(`Diagnostics done — CPU load down to ${Math.round(S.cpu)}%.`)}})],'Heading to Server Core for diagnostics.');
+ if(id==='mobile')run([...goZone('mobile'),act('phone',2.6,{bubble:'Pairing devices…',start(){G.phone.visible=true},end(){G.phone.visible=false}}),act('think',1.3,{bubble:'Hmm, checking logs',end(){const n=Math.min(S.devTotal-S.devices,2+(Math.random()*2|0));S.devices+=n;log(n?`${n} device${n>1?'s':''} back online in Mobile Lab.`:'All mobile devices already online.')}})],'Off to the Mobile Lab.');
+ if(id==='hub')run([...goZone('hub'),act('plug',2.4,{bubble:'Patching connectors',start(){S.patching=true},end(){S.patching=false;const d=cables.filter(c=>!c.up).length;cables.forEach(c=>c.up=true);log(d?`Restored ${d} connector link${d>1?'s':''}.`:'All connector links healthy.')}}),act('cheer',1,{})],'Walking to the Connector Hub.');
+ if(id==='command')run([...goZone('command'),act('sitType',4.5,{bubble:'Shipping code…',start(){S.coding=true},end(){S.coding=false;S.commits++;log(`Build #${S.commits} pushed from the Command Desk.`);idlePose='sitRest'}})],'Sitting down to code.');
+ if(id==='lounge')run([...goZone('lounge'),act('sitRest',5,{bubble:'Recharging ☕',end(){idlePose='sitRest';log(`Recharged to ${Math.round(her.energy)}% energy.`)}})],'Taking a short break at the Recharge Pod.');
+}
+
+function stepStart(s){s.t=0;if(s.k==='go'){idlePose='idle';if(s.run&&her.energy<12){s.run=false;log('Too tired to run — walking instead.')}s.path=findPath(her.x,her.z,s.x,s.z)||[]}
+ if(s.k==='act'){pose=s.pose;s.start&&s.start()}}
+function stepUpdate(s,dt){s.t+=dt;
+ if(s.k==='go'){const sp=(s.run?2.7:1.5)*(her.energy<10?.8:1);pose=s.run?'run':'walk';her.speed=sp;let rem=sp*dt;
+  while(rem>0&&s.path.length){const p=s.path[0],dx=p[0]-her.x,dz=p[1]-her.z,d=Math.hypot(dx,dz);if(d<1e-4){s.path.shift();continue}
+   her.wantH=Math.atan2(dx,dz);const m=Math.min(d,rem);her.x+=dx/d*m;her.z+=dz/d*m;rem-=m;if(m>=d-1e-6)s.path.shift()}
+  her.energy-=(s.run?1.2:.25)*dt;bubbleTxt=her.carry?'Carrying a file':'';return!s.path.length}
+ her.speed=0;
+ if(s.k==='face'){her.wantH=s.h;pose=idlePose;return s.t>.45}
+ if(s.k==='act'){pose=s.pose;bubbleTxt=s.bubble||'';if(s.pose!=='sitRest'&&s.pose!=='wave')her.energy-=.3*dt;if(s.pose==='sitRest'&&s.dur>3)her.energy+=9*dt;return s.t>=s.dur||(s.until!=null&&LIVE.done.has(s.until)&&s.t>1.4)}
+ if(s.k==='do'){s.fn();return true}return true}
+
+/* ---------- keyboard ---------- */
+const keys={};
+addEventListener('keydown',e=>{const tg=e.target.tagName;if(tg==='SELECT'||tg==='INPUT'||tg==='TEXTAREA')return;keys[e.code]=true;
+ if(/^Arrow/.test(e.code))e.preventDefault();
+ if(e.code==='KeyE'){let best=null,bd=2.2;for(const[id,z]of Object.entries(ZONES)){for(const p of[z.spot,z.dock].filter(Boolean)){const d=Math.hypot(p[0]-her.x,p[1]-her.z);if(d<bd){bd=d;best=[id,p===z.dock]}}}
+  if(best){best[1]?fileOp(best[0]):doZone(best[0])}else log('Nothing to work on here — walk closer to a station.')}
+ if(e.code==='Digit1')run([act('wave',1.8,{bubble:'Hi there!'})]);if(e.code==='Digit2')run([act('think',2.2,{bubble:'Thinking…'})])});
+addEventListener('keyup',e=>{keys[e.code]=false});
+function keyMove(dt){let f=0,r=0;if(keys.KeyW||keys.ArrowUp)f++;if(keys.KeyS||keys.ArrowDown)f--;if(keys.KeyD||keys.ArrowRight)r++;if(keys.KeyA||keys.ArrowLeft)r--;
+ if(!f&&!r)return false;if(cur||Q.length)cancel();idlePose='idle';
+ const dx=-Math.sin(az)*f+Math.cos(az)*r,dz=-Math.cos(az)*f-Math.sin(az)*r,l=Math.hypot(dx,dz),runK=(keys.ShiftLeft||keys.ShiftRight)&&her.energy>8;
+ const sp=runK?2.7:1.5,mx=dx/l*sp*dt,mz=dz/l*sp*dt;
+ if(free(her.x+mx,her.z+mz)){her.x+=mx;her.z+=mz}else if(free(her.x+mx,her.z))her.x+=mx;else if(free(her.x,her.z+mz))her.z+=mz;
+ her.wantH=Math.atan2(dx,dz);her.speed=sp;pose=runK?'run':'walk';her.energy-=(runK?1.2:.25)*dt;bubbleTxt=her.carry?'Carrying a file':'';return true}
+
+function tick(dt){
+ if(keyMove(dt)){idleT=0;return}
+ if(!cur&&Q.length){cur=Q.shift();stepStart(cur)}
+ if(!cur){pose=idlePose;her.speed=0;bubbleTxt=her.carry?'Carrying a file':'';idleT+=dt;if(idlePose==='sitRest')her.energy+=1.5*dt;else her.energy+=.15*dt;
+  if(LIVE.on){if(LIVE.queue.length){liveNext();return}if(time-LIVE.lastEv>120&&idlePose!=='sitRest'&&idleT>5){LIVE.lastEv=time;run(goZone('lounge').concat(act('sitRest',4,{bubble:'Nothing queued, resting',end(){idlePose='sitRest'}})))}return}
+  if(S.auto&&idleT>3.5)autopilot();return}
+ const s=cur;if(stepUpdate(s,dt)&&cur===s){s.end&&s.end();if(cur===s)cur=null}}
+function autopilot(){idleT=0;
+ if(her.carry){const t=STORES.filter(id=>files[id].length<MAXF);fileOp(t[(Math.random()*t.length)|0]);return}
+ if(her.energy<30)return doZone('lounge');if(S.cpu>82)return doZone('server');if(cables.some(c=>!c.up))return doZone('hub');if(S.devices<S.devTotal-2)return doZone('mobile');
+ const r=Math.random();if(r<.45){const src=STORES.filter(id=>files[id].length),a=src[(Math.random()*src.length)|0],b=STORES.filter(x=>x!==a&&files[x].length<MAXF);if(a&&b.length)return transfer(a,b[(Math.random()*b.length)|0],1+(Math.random()*2|0))}
+ if(r<.75)return doZone('command');const ids=Object.keys(ZONES);const p=ZONES[ids[(Math.random()*ids.length)|0]].spot;run([go(p[0]+rnd(-.6,.6),p[1]+rnd(.4,1)),act('wave',1.5,{bubble:'All good here!'})])}
+
+/* ---------- animation: crossfade clips by what she is doing ---------- */
+const BEND={crouch:.55,plug:.45,standType:.14,think:.05,phone:.16,wait:0};
+let time=0,bend=0,sitW=0;const hv=new V3();
+function animCoco(dt){
+ let d=her.wantH-her.h;d=Math.atan2(Math.sin(d),Math.cos(d));her.h+=d*(1-Math.exp(-dt*(her.speed?7:5)));
+ G.root.position.set(her.x,0,her.z);G.root.rotation.y=her.h;
+ G.carry.visible=!!her.carry;
+ halo.material.opacity=.3+Math.sin(time*3)*.12;
+ her.energy=clamp(her.energy,0,100);
+ if(!G.ready)return;
+ const want=clipFor(pose),k=1-Math.exp(-dt*7);
+ for(const n in G.acts){const a=G.acts[n],tgt=n===want?1:0,w0=G.w[n]||0;
+  if(tgt&&w0<.05&&ONCE.test(n)){a.reset();a.play()}
+  G.w[n]=w0+(tgt-w0)*k;a.setEffectiveWeight(G.w[n])}
+ if(her.speed>0&&G.stride[want]>.2)G.acts[want].timeScale=her.speed/G.stride[want];   // feet match ground speed
+ G.mixer.update(dt);
+ if(G.fade){const f=G.fade;f.t+=dt;const p=Math.min(1,f.t/.6);
+  f.old.mixer.update(dt);setOpacity(G.model,p);setOpacity(f.old.model,1-p);
+  if(p>=1){G.inner.remove(f.old.model);setOpacity(f.old.model,1);G.fade=null}}
+ const fallback=want==='idle'&&pose!=='idle';   // no dedicated clip yet: lean in procedurally
+ bend+=((fallback?BEND[pose]||0:0)-bend)*k;
+ const sp=G.bones.mixamorigSpine1||G.bones.mixamorigSpine;if(sp&&bend>.002)sp.rotateX(bend);
+ let off=0;sitW=0;for(const n in G.acts)if(/sit/.test(n)&&G.hip0[n]!=null){off+=G.w[n]*(SEAT+.08-G.hip0[n]);sitW+=G.w[n]}
+ G.inner.position.y=off;
+ if(G.phone.visible){const h=G.bones.mixamorigRightHand;if(h){h.getWorldPosition(hv);G.phone.position.copy(hv);G.phone.rotation.set(-.6,her.h,0)}}
+}
+
+/* ---------- screens ---------- */
+const SNIP=['fn sync(vault) {','  let link = hub.open(vault);','  for f in vault.files {','    link.push(f.seal());','  }','  return link.ack();','}','deploy --orbit=leo --nodes=4','✓ 128 packets relayed','await mobile.pair(device)','cache.warm("vault-a")','emit("uplink:ok")'];
+const code=SNIP.slice(0,6);let snip=6,ch=0;
+function drawScreen(){const x=scr.x;x.fillStyle='#16120f';x.fillRect(0,0,512,300);x.fillStyle='#2c241e';x.fillRect(0,0,512,30);
+ ['#e58a66','#e9b04a','#9fd0ac'].forEach((c,i)=>{x.fillStyle=c;x.beginPath();x.arc(18+i*20,15,6,0,7);x.fill()});
+ x.font='600 20px monospace';const lines=[...code];if(S.coding)lines.push(SNIP[snip%SNIP.length].slice(0,ch)+'▍');
+ lines.slice(-9).forEach((l,i)=>{x.fillStyle=l.startsWith('✓')?'#9fd0ac':l.includes('fn ')||l.includes('await')?'#f2c46e':i%3?'#e8dccb':'#f6d9a6';x.fillText(l,16,58+i*27)});scr.t.needsUpdate=true}
+function typeTick(){const s=SNIP[snip%SNIP.length];ch+=2;if(ch>s.length){code.push(s);if(code.length>9)code.shift();snip++;ch=0}drawScreen()}
+function drawChart(){const x=chart.x;x.clearRect(0,0,512,280);x.fillStyle='rgba(28,24,22,.86)';x.beginPath();x.roundRect?x.roundRect(0,0,512,280,22):x.rect(0,0,512,280);x.fill();
+ x.fillStyle='#fff';x.font='600 24px sans-serif';x.fillText('CPU load — last 40 s',24,42);x.fillStyle=S.cpu>88?'#e58a66':'#e9b04a';x.font='700 40px sans-serif';x.fillText(Math.round(S.cpu)+'%',380,48);
+ const h=S.cpuHist,W=464,H=170,ox=24,oy=250;x.strokeStyle='rgba(255,255,255,.12)';x.lineWidth=1;[0,.5,1].forEach(f=>{x.beginPath();x.moveTo(ox,oy-H*f);x.lineTo(ox+W,oy-H*f);x.stroke()});
+ const gr=x.createLinearGradient(0,oy-H,0,oy);gr.addColorStop(0,'rgba(233,176,74,.45)');gr.addColorStop(1,'rgba(233,176,74,0)');
+ x.beginPath();h.forEach((v,i)=>{const px=ox+i/(h.length-1)*W,py=oy-v/100*H;i?x.lineTo(px,py):x.moveTo(px,py)});x.lineTo(ox+W,oy);x.lineTo(ox,oy);x.fillStyle=gr;x.fill();
+ x.beginPath();h.forEach((v,i)=>{const px=ox+i/(h.length-1)*W,py=oy-v/100*H;i?x.lineTo(px,py):x.moveTo(px,py)});x.strokeStyle='#e9b04a';x.lineWidth=4;x.stroke();chart.t.needsUpdate=true}
+function drawRack(){const x=rackHolo.x;x.clearRect(0,0,256,160);x.fillStyle=S.diag?'rgba(127,168,139,.3)':'rgba(233,176,74,.16)';x.fillRect(0,0,256,160);
+ x.strokeStyle=S.diag?'#9fd0ac':'#e9b04a';x.lineWidth=3;x.strokeRect(2,2,252,156);x.fillStyle='#fff';x.font='600 18px sans-serif';x.fillText(S.diag?'SCANNING…':'RACK STATUS',14,28);
+ for(let i=0;i<8;i++){const v=S.diag?Math.random():S.cpu/100*rnd(.7,1);x.fillStyle=v>.88?'#e58a66':S.diag?'#9fd0ac':'#e9b04a';x.fillRect(14+i*29,148-v*100,20,v*100)}rackHolo.t.needsUpdate=true}
+drawScreen();drawChart();drawRack();
+
+/* ---------- world animation ---------- */
+let ledT=0,typeT=0,simT=0,rackT=0;
+function animWorld(dt){
+ ledT+=dt;if(ledT>.14){ledT=0;for(let i=0;i<14;i++){const l=leds[(Math.random()*leds.length)|0];l.material=S.diag?ledM[Math.random()<.7?0:2]:S.cpu>88?ledM[Math.random()<.5?4:3]:ledM[(Math.random()*3)|0]}}
+ rackT+=dt;if(rackT>(S.diag?.12:.6)){rackT=0;drawRack()}
+ rackPanel.material.opacity=S.diag?.95:.6;
+ if(S.coding){typeT+=dt;if(typeT>.07){typeT=0;typeTick()}}
+ const spin=S.patching?6:1;orb1.rotation.x=time*.7*spin;orb1.rotation.y=time*.9*spin;orb2.rotation.x=-time*.5*spin;orb2.rotation.z=time*.6*spin;
+ const up=cables.filter(c=>c.up).length;hubCore.material.emissiveIntensity=1.2+Math.sin(time*3)*.4;hubCore.material.emissive.setHex(up===cables.length?0xffe0a0:0xe58a66);hubRing.material.emissiveIntensity=S.patching?2.5:1.3;
+ cables.forEach((c,ci)=>{c.m.emissive.setHex(c.up?HONEY:TERRA);c.m.color.setHex(c.up?HONEY:0x7a3a2a);c.m.emissiveIntensity=c.up?1+Math.sin(time*4+ci)*.3:.35;
+  c.pk.forEach((p,i)=>{p.visible=c.up;if(c.up)c.curve.getPointAt(Math.min(.995,Math.max(0,(time*.35+i/3+ci*.13)%1)),p.position)})});
+ holo.rotation.y=time*1.1;holo.position.y=1.55+Math.sin(time*2)*.04;
+ const lit=Math.round(S.devices/S.devTotal*4);devScreens.forEach((s,i)=>{s.material.emissive.setHex(i<lit?SAGE:0x221d1a);s.material.color.setHex(i<lit?SAGE:0x221d1a)});
+ cores.forEach((c,i)=>{const f=clamp(files.vaultA.length/MAXF,0,1);c.scale.y=Math.max(.03,f*1.72)});
+ tabs.forEach((t,i)=>{t.material=i<files.vaultB.length*2?ledM[3]:ledM[2]});
+ simT+=dt;if(simT>1){simT=0;
+  if(LIVE.on){S.temp=S.temp||Math.round(28+S.cpu*.28);drawChart()}else{
+  if(!S.diag)S.cpu=clamp(S.cpu+rnd(.2,1.5)+(S.coding?.6:0),5,99);S.temp=Math.round(28+S.cpu*.28);S.cpuHist.push(S.cpu);S.cpuHist.shift();drawChart();
+  if(S.cpu>90&&!S.cpuAlert){S.cpuAlert=true;log('⚠ Server Core above 90% — click it to send Coco.')}if(S.cpu<80)S.cpuAlert=false;
+  if(Math.random()<.06&&S.devices>4){S.devices--;log('A test device dropped off in the Mobile Lab.')}
+  if(Math.random()<.035){const c=cables.filter(c=>c.up);if(c.length>2){const x=c[(Math.random()*c.length)|0];x.up=false;log(`Connector link to ${ZONES[x.id].name} went down.`)}}}}
+}
+
+/* ---------- live mode: real events from Coco's permission gate (self-hosted deck only) ----------
+   The deck listens on ./events (server/deck-server.js). Event shape, all fields text:
+   {id, type: task.start|task.end|approval.pending|approval.done|file.move|brain|heartbeat,
+    station: server|vaultA|vaultB|mobile|hub|command|lounge, summary, tier, ok, approved, from, to, brain, cpu, temp, devices, devicesTotal}
+   On claude.ai the feed can't connect, so the deck stays simulated. */
+const LIVE={on:false,es:null,brain:'muse',now:null,queue:[],approvals:new Map(),done:new Set(),lastEv:0,skipped:0};
+const POSE_AT={mobile:'phone',command:'sitType',server:'standType',hub:'plug',vaultA:'crouch',vaultB:'crouch',lounge:'sitRest'};
+const txt=(v,n=140)=>String(v??'').replace(/[\u0000-\u001f]/g,' ').slice(0,n);
+function setLive(on,why){LIVE.on=on;const c=$('liveChip');c.textContent=on?'Live':why||'Simulated';c.className='chip'+(on?' live':'');
+ if(on){S.auto=false;$('auto').checked=false;$('auto').disabled=true}else $('auto').disabled=false}
+function setBrain(b){LIVE.brain=b==='backup'?'backup':'muse';const c=$('brainChip');c.textContent='Brain: '+(LIVE.brain==='backup'?'Backup':'Muse');c.className='chip'+(LIVE.brain==='backup'?' warn':'');
+ hemi.intensity=MOODS[curMood].hemi[2]*(LIVE.brain==='backup'?.75:1)}
+function liveConnect(){if(typeof EventSource==='undefined')return;let opened=false;
+ try{const es=new EventSource('events');LIVE.es=es;
+  es.onopen=()=>{opened=true;setLive(true);log('Live feed connected. Coco now mirrors real work.')};
+  es.onmessage=e=>{let ev;try{ev=JSON.parse(e.data)}catch(_){return}if(ev&&typeof ev==='object')onEvent(ev)};
+  es.onerror=()=>{if(!opened){es.close();setLive(false)}else{setLive(false,'Reconnecting…')}}}catch(_){setLive(false)}}
+function onEvent(ev){const type=txt(ev.type,24),id=txt(ev.id,64),st=ZONES[ev.station]?ev.station:null,sum=txt(ev.summary)||'Working';LIVE.lastEv=time;
+ if(type==='task.start'&&st){LIVE.queue.push({k:'task',id,st,sum,tier:txt(ev.tier,2)});log('▶ '+sum)}
+ else if(type==='task.end'){LIVE.done.add(id);log((ev.ok===false?'✕ Failed: ':'✓ ')+sum)}
+ else if(type==='approval.pending'){LIVE.approvals.set(id,{id,sum,tier:txt(ev.tier,2)});LIVE.queue.push({k:'gate',id,sum,tier:txt(ev.tier,2)});log('⏸ Waiting for approval: '+sum)}
+ else if(type==='approval.done'){LIVE.approvals.delete(id);LIVE.done.add(id);LIVE.verdict={id,ok:ev.approved!==false};log((ev.approved===false?'Denied: ':'Approved: ')+sum)}
+ else if(type==='file.move'&&STORES.includes(ev.from)&&STORES.includes(ev.to)&&ev.from!==ev.to){LIVE.queue.push({k:'move',from:ev.from,to:ev.to,sum});log('⇄ '+sum)}
+ else if(type==='brain'){setBrain(ev.brain);log(LIVE.brain==='backup'?'Main brain unreachable, running on backup brain.':'Back on the main brain.')}
+ else if(type==='heartbeat'){const n=(v,a,b)=>{v=+v;return isFinite(v)?clamp(v,a,b):null};
+  const c=n(ev.cpu,0,100);if(c!=null){S.cpu=c;S.cpuHist.push(c);S.cpuHist.shift()}const t=n(ev.temp,0,120);if(t!=null)S.temp=Math.round(t);
+  const dv=n(ev.devices,0,999),dt=n(ev.devicesTotal,1,999);if(dt!=null)S.devTotal=dt;if(dv!=null)S.devices=Math.min(dv,S.devTotal)}}
+function liveNext(){let d=0;while(LIVE.queue.length>1&&LIVE.queue[0].k!=='move'&&LIVE.done.has(LIVE.queue[0].id)){LIVE.queue.shift();d++}   // already finished: don't walk over for it
+ if(d)LIVE.skipped+=d;
+ if(LIVE.queue.length>3){const n=LIVE.queue.length-1;LIVE.queue.splice(0,n);LIVE.skipped+=n;log(`Skipped animating ${n} quick task${n>1?'s':''} to keep up.`)}
+ const ev=LIVE.queue.shift();if(!ev)return;
+ if(ev.k==='task'){LIVE.now=ev;const z=ZONES[ev.st];Q.push(go(z.spot[0],z.spot[1],false),{k:'face',h:z.h},act(POSE_AT[ev.st]||'standType',90,{bubble:ev.sum,until:ev.id,end(){if(LIVE.now===ev)LIVE.now=null;if(ev.st==='command'||ev.st==='lounge')idlePose='sitRest'}}))}
+ else if(ev.k==='gate'){LIVE.now=ev;Q.push(...goZone('hub'),act('wait',600,{bubble:'Waiting for your OK: '+ev.sum,until:ev.id,end(){if(LIVE.now===ev)LIVE.now=null;const v=LIVE.verdict&&LIVE.verdict.id===ev.id?LIVE.verdict.ok:true;
+   Q.unshift(v?act('cheer',clipDur('cheer',1),{bubble:'Approved, on it'}):act('think',1.6,{bubble:'Denied, dropping it'}))}}))}
+ else if(ev.k==='move'){LIVE.now={sum:ev.sum};Q.push(...pickup(ev.from),...drop(ev.to),{k:'do',fn(){LIVE.now=null}})}}
+
+/* ---------- camera ---------- */
+let az=PI/4,el=.62,zoom=1;const target=new V3(0,.4,0),home=new V3(0,.4,0);
+function frustum(){const w=stage.clientWidth,h=stage.clientHeight,a=w/h,vs=(w>900?Math.max(6.9,11/a):Math.max(6.6,9.6/a))/zoom;cam.left=-vs*a;cam.right=vs*a;cam.top=vs;cam.bottom=-vs;cam.updateProjectionMatrix()}
+function placeCam(){const d=40;cam.position.set(target.x+d*Math.cos(el)*Math.sin(az),target.y+d*Math.sin(el),target.z+d*Math.cos(el)*Math.cos(az));cam.lookAt(target)}
+const ro=new ResizeObserver(()=>{R.setSize(stage.clientWidth,stage.clientHeight,false);frustum()});ro.observe(stage);
+const setZoom=z=>{zoom=clamp(z,.6,2.8);frustum()};
+document.getElementById('zin').onclick=()=>setZoom(zoom*1.2);document.getElementById('zout').onclick=()=>setZoom(zoom/1.2);
+document.getElementById('zreset').onclick=()=>{az=PI/4;el=.62;target.copy(home);setZoom(1)};
+canvas.addEventListener('wheel',e=>{e.preventDefault();setZoom(zoom*Math.exp(-e.deltaY*.0012))},{passive:false});
+
+/* ---------- picking ---------- */
+const ray=new T.Raycaster(),ndc=new T.Vector2(),floor=new T.Plane(new V3(0,1,0),0),hits=[];
+const hitM=new T.MeshBasicMaterial({visible:false});
+function hitBox(x0,z0,x1,z1,h,data){const m=new T.Mesh(new T.BoxGeometry(x1-x0,h,z1-z0),hitM);m.position.set((x0+x1)/2,h/2,(z0+z1)/2);m.userData=data;scene.add(m);hits.push(m)}
+Object.entries(DOCKS).forEach(([id,[x,z]])=>hitBox(x-.38,z-.38,x+.38,z+.38,1,{dock:id}));
+hitBox(-5.35,-5.9,-1.75,-4.6,2.4,{zone:'server'});hitBox(1.65,-5.8,4.95,-4.6,2.3,{zone:'vaultA'});hitBox(-6.1,-.3,-5.2,3.3,2.4,{zone:'vaultB'});
+hitBox(2.9,1.95,5.1,2.85,1.9,{zone:'mobile'});hitBox(.1,-2.1,2.3,.1,1.8,{zone:'hub'});hitBox(-2.6,2.4,-.2,4.2,1.35,{zone:'command'});hitBox(-5.3,4.4,-3.7,6,1.1,{zone:'lounge'});
+function pick(e){const r=canvas.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,cam)}
+function click(e,running){pick(e);
+ if(!running&&ray.intersectObject(G.root,true).length){run([act('wave',1.8,{bubble:'Hi there!'})]);return}
+ const h=ray.intersectObjects(hits)[0];
+ if(h&&!running){const d=h.object.userData;if(d.dock)fileOp(d.dock);else doZone(d.zone);return}
+ const p=new V3();if(ray.ray.intersectPlane(floor,p)&&Math.abs(p.x)<6.4&&Math.abs(p.z)<6.4){run([go(p.x,p.z,running||S.rush)]);ripple(p)}}
+const rip=add(new T.RingGeometry(.12,.18,32),new T.MeshBasicMaterial({color:0xc9902f,transparent:true,opacity:0,depthWrite:false}),0,.02,0,scene,false);rip.rotation.x=-PI/2;let ripT=9;
+function ripple(p){rip.position.set(p.x,.02,p.z);ripT=0}
+let drag=null;
+canvas.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,az,el,moved:false};canvas.setPointerCapture(e.pointerId)});
+canvas.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>6)drag.moved=true;
+ if(drag.moved){az=clamp(drag.az-dx*.008,-.25,PI/2+.25);el=clamp(drag.el+dy*.005,.3,1.25)}});
+canvas.addEventListener('pointerup',e=>{if(drag&&!drag.moved)click(e,false);drag=null});
+canvas.addEventListener('dblclick',e=>click(e,true));
+
+/* ---------- labels + UI ---------- */
+const labEl=document.getElementById('labels'),bub=document.getElementById('bubble');
+const labs=Object.entries(ZONES).map(([id,z])=>{const d=document.createElement('div');d.className='lab';d.innerHTML=`<span></span><small></small>`;d.querySelector('span').textContent=z.name.split(' · ')[0];
+ d.onclick=()=>doZone(id);labEl.appendChild(d);return{id,d,s:d.querySelector('small'),p:new V3(...z.lab)}});
+const tv=new V3();
+function place(el,p){tv.copy(p).project(cam);const w=stage.clientWidth,h=stage.clientHeight;el.style.transform=`translate(${(tv.x+1)/2*w}px,${(1-tv.y)/2*h}px) translate(-50%,-100%)`}
+const CARDS=[['server','Server Core','#d9744f'],['vaultA','Vault A · hot','#e9b04a'],['vaultB','Vault B · cold','#d98f97'],['mobile','Mobile Lab','#7fa88b'],['hub','Connector Hub','#b9a07a'],['command','Command Desk','#1c1816']];
+document.getElementById('tele').innerHTML='<h2>Station telemetry</h2>'+CARDS.map(([id,n,c])=>`<button class="card" data-z="${id}"><span class="ct"><i style="background:${c}"></i>${n}</span><b id="v-${id}"></b><span class="bar"><span id="b-${id}" style="background:${c}"></span></span><small id="s-${id}"></small></button>`).join('');
+document.getElementById('tele').addEventListener('click',e=>{const b=e.target.closest('.card');if(b)doZone(b.dataset.z)});
+const opt=STORES.map(id=>`<option value="${id}">${ZONES[id].name.split(' · ')[0]}</option>`).join('');
+const fromS=document.getElementById('from'),toS=document.getElementById('to');fromS.innerHTML=opt;toS.innerHTML=opt;toS.value='vaultB';
+document.getElementById('xferGo').onclick=()=>transfer(fromS.value,toS.value,+document.getElementById('count').value);
+document.getElementById('acts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;
+ if(a==='stop'){cancel();log('Stopped.');return}if(a==='wave')return run([act('wave',1.8,{bubble:'Hi there!'})]);if(a==='think')return run([act('think',2.4,{bubble:'Thinking…'})]);doZone(a)});
+const MOODS={day:{label:'Daylight',sw:'#f7efe2',bg:'linear-gradient(180deg,#f6ecdf,#ead9c3)',hemi:[0xfff6ea,0xb89c7c,.5],sun:[0xfff0da,.72],fill:.18,amb:.06,sky:0xffffff},
+ golden:{label:'Golden hour',sw:'#eab070',bg:'linear-gradient(180deg,#f3d6b0,#e3b98f)',hemi:[0xffe0b8,0xa87c58,.45],sun:[0xffbf78,.85],fill:.14,amb:.05,sky:0xffd2a0},
+ night:{label:'Night',sw:'#2b2420',bg:'linear-gradient(180deg,#2a221d,#17120f)',hemi:[0x9a8e86,0x3a2e26,.3],sun:[0xffd9a8,.28],fill:.1,amb:.06,sky:0x34385e}};
+let curMood='day';
+function mood(id){const o=MOODS[id];curMood=id;hemi.color.setHex(o.hemi[0]);hemi.groundColor.setHex(o.hemi[1]);hemi.intensity=o.hemi[2];sun.color.setHex(o.sun[0]);sun.intensity=o.sun[1];fillL.intensity=o.fill;amb.intensity=o.amb;skyM.color.setHex(o.sky);stage.style.background=o.bg;
+ document.querySelectorAll('.sw').forEach(b=>b.setAttribute('aria-pressed',b.dataset.o===id))}
+document.getElementById('sws').innerHTML=Object.entries(MOODS).map(([id,o])=>`<button class="sw" data-o="${id}" aria-pressed="false"><i style="background:${o.sw}"></i>${o.label}</button>`).join('');
+document.getElementById('sws').addEventListener('click',e=>{const b=e.target.closest('.sw');if(b){mood(b.dataset.o);log(`Room light: ${MOODS[b.dataset.o].label}.`)}});
+const bareB=document.getElementById('bare'),fsB=document.getElementById('fs');
+function toggleBare(){document.body.classList.toggle('bare');bareB.setAttribute('aria-pressed',document.body.classList.contains('bare'))}
+function toggleFS(){const d=document;try{if(d.fullscreenElement)d.exitFullscreen();else d.documentElement.requestFullscreen().catch(()=>log('Full screen is not allowed here. Use H to hide the panels instead.'))}catch(e){log('Full screen is not allowed here. Use H to hide the panels instead.')}}
+bareB.onclick=toggleBare;fsB.onclick=toggleFS;
+addEventListener('keydown',e=>{const tg=e.target.tagName;if(tg==='SELECT'||tg==='INPUT')return;if(e.code==='KeyH')toggleBare();if(e.code==='KeyF')toggleFS()});
+const tog=(id,k,msg)=>document.getElementById(id).addEventListener('change',e=>{S[k]=e.target.checked;if(msg)log(msg+(S[k]?' on.':' off.'))});
+tog('rush','rush','Rush mode');tog('auto','auto','Autopilot');tog('follow','follow');
+const $=id=>document.getElementById(id);
+function setCard(id,v,pct,s){$('v-'+id).textContent=v;$('b-'+id).style.width=clamp(pct,0,100)+'%';$('s-'+id).textContent=s}
+function ui(){
+ const up=cables.filter(c=>c.up).length;
+ setCard('server',Math.round(S.cpu)+'%',S.cpu,`CPU load · ${S.temp}°C · ${files.server.length} files cached`);
+ setCard('vaultA',`${files.vaultA.length}/${MAXF}`,files.vaultA.length/MAXF*100,'Files in hot storage');
+ setCard('vaultB',`${files.vaultB.length}/${MAXF}`,files.vaultB.length/MAXF*100,'Files in cold archive');
+ setCard('mobile',`${S.devices}/${S.devTotal}`,S.devices/S.devTotal*100,`Devices online · ${files.mobile.length} files`);
+ setCard('hub',`${up}/${cables.length}`,up/cables.length*100,'Connector links live');
+ setCard('command',`${S.commits}`,Math.min(100,S.commits*10),`Builds shipped · ${S.moved} files moved`);
+ const lb={server:`CPU ${Math.round(S.cpu)}%`,vaultA:`${files.vaultA.length}/${MAXF} files`,vaultB:`${files.vaultB.length}/${MAXF} files`,mobile:`${S.devices}/${S.devTotal} online`,hub:`${up}/${cables.length} links`,command:`${S.commits} builds`,lounge:`Energy ${Math.round(her.energy)}%`};
+ labs.forEach(l=>{l.s.textContent=lb[l.id];l.d.classList.toggle('alert',(l.id==='server'&&S.cpu>88)||(l.id==='hub'&&(up<cables.length||LIVE.approvals.size>0))||(l.id==='lounge'&&her.energy<20))});
+ $('energy').style.width=her.energy+'%';$('energyTxt').textContent=`Energy ${Math.round(her.energy)}%${her.energy<20?' — needs a recharge':''}`;
+ $('status').textContent=bubbleTxt||(pose==='walk'?'Walking':pose==='run'?'Hurrying':idlePose==='sitRest'?'Sitting':'Idle in the office')+(her.carry?' · holding a file':'');
+ const issues=[];if(S.cpu>88)issues.push(`Server Core at <b>${Math.round(S.cpu)}%</b>`);if(up<cables.length)issues.push(`<b>${cables.length-up}</b> connector link${cables.length-up>1?'s':''} down`);if(S.devices<S.devTotal-3)issues.push(`<b>${S.devTotal-S.devices}</b> devices offline`);
+ $('headline').innerHTML=issues.length?issues.join(' · ')+' — dispatch Coco.':'All stations nominal. Click anywhere to put Coco to work.'}
+const nowFor=()=>{if(LIVE.on){const n=LIVE.now;return n?n.sum:LIVE.queue.length?'Up next: '+LIVE.queue[0].sum:LIVE.approvals.size?'Waiting for your approval':'Idle, waiting for work'}return bubbleTxt||(pose==='walk'?'Walking':pose==='run'?'Hurrying':'Idle in the office')};
+function uiNow(){$('nowTxt').textContent=nowFor();const n=LIVE.now;
+ $('nowMeta').textContent=LIVE.on?[n&&n.tier?'Tier '+n.tier:'',`${LIVE.queue.length} queued`,`${LIVE.approvals.size} awaiting approval`].filter(Boolean).join(' · '):'Simulated: these actions are demo work'}
+setInterval(()=>{ui();uiNow()},250);
+const modelSel=$('modelSel'),glbIn=$('glbIn');
+function renderCharUI(){modelSel.innerHTML=MODELS.map((m,i)=>`<option value="${i}">${m.name.replace(/[&<>"']/g,'')}</option>`).join('');const i=MODELS.findIndex(m=>m.name===G.cur);if(i>=0)modelSel.value=i;
+ const names=Object.keys(G.acts);const slots=Object.keys(ANIM).map(p=>[p,clipFor(p)]);const real=slots.filter(([p,c])=>p==='idle'||c!=='idle');
+ $('clipList').textContent=`Clips: ${names.join(', ')||'none'}. ${real.length}/${slots.length} actions have their own animation.`}
+modelSel.onchange=()=>{const m=MODELS[+modelSel.value];if(m){bindModel(m);log(`Switched model: ${m.name}.`)}};
+$('glbBtn').onclick=()=>glbIn.click();glbIn.onchange=()=>{loadFiles(glbIn.files);glbIn.value=''};
+const dropEl=$('drop');let dragN=0;
+stage.addEventListener('dragenter',e=>{if([...e.dataTransfer.types].includes('Files')){dragN++;dropEl.classList.add('on')}});
+stage.addEventListener('dragleave',()=>{if(--dragN<=0){dragN=0;dropEl.classList.remove('on')}});
+stage.addEventListener('dragover',e=>e.preventDefault());
+stage.addEventListener('drop',e=>{e.preventDefault();dragN=0;dropEl.classList.remove('on');loadFiles(e.dataTransfer.files)});
+
+mood('day');log('Deck online. Waiting for Coco to arrive…');liveConnect();
+let last=performance.now();
+function loop(now){const dt=Math.min(.1,(now-last)/1000);last=now;time+=dt;
+ tick(dt);animCoco(dt);animWorld(dt);
+ ripT+=dt;rip.material.opacity=Math.max(0,.9-ripT*1.5);rip.scale.setScalar(1+ripT*3);
+ if(S.follow)target.lerp(tv.set(her.x,.4,her.z),1-Math.exp(-dt*3));placeCam();
+ R.render(scene,cam);
+ labs.forEach(l=>place(l.d,l.p));
+ bub.classList.toggle('on',!!bubbleTxt);if(bubbleTxt){bub.textContent=bubbleTxt;place(bub,new V3(her.x,2.3-sitW*.4,her.z))}
+ requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+}
+}
+</script>
+</body>
+</html>
