@@ -7,5 +7,8 @@ for line in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "deck.
         os.environ.setdefault(k, v)
 from coco_events import emit
 ev = json.load(sys.stdin)
-emit(ev.pop("type"), **ev)
-print("ok", ev.get("id"))
+if emit(ev.pop("type"), **ev):
+    print("ok", ev.get("id"))
+else:
+    print("deck did not accept the event:", emit.last_error or "unknown error", file=sys.stderr)
+    sys.exit(1)   # callers (emit.sh, direct.py, the sync's fail streak) now see the failure

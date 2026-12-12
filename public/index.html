@@ -633,18 +633,27 @@ function liveConnect(){if(typeof EventSource==='undefined')return;let opened=fal
   es.onmessage=e=>{let ev;try{ev=JSON.parse(e.data)}catch(_){return}if(ev&&typeof ev==='object')onEvent(ev)};
   es.onerror=()=>{if(!opened){es.close();setLive(false)}else{setLive(false,'Reconnecting…')}}}catch(_){setLive(false)}}
 function onEvent(ev){const type=txt(ev.type,24),id=txt(ev.id,64),st=ZONES[ev.station]?ev.station:null,sum=txt(ev.summary)||'Working';LIVE.lastEv=time;
- if(type==='task.start'&&st){if(!LIVE.done.has(id)){LIVE.tasks.set(id,{k:'task',id,st,sum,tier:txt(ev.tier,2)});
+ if(type==='task.start'&&st){if(!LIVE.done.has(id)){LIVE.tasks.set(id,{k:'task',id,st,sum,tier:txt(ev.tier,2),seen:Date.now()});
   if(!(LIVE.now&&LIVE.now.id===id)&&!LIVE.queue.some(q=>q.id===id))LIVE.queue.push({k:'task',id,st,sum,tier:txt(ev.tier,2)});log('▶ '+sum)}}
- else if(type==='task.end'){LIVE.done.add(id);LIVE.tasks.delete(id);log((ev.ok===false?'✕ Failed: ':'✓ ')+sum)}
- else if(type==='approval.pending'){LIVE.approvals.set(id,{id,sum,tier:txt(ev.tier,2)});LIVE.tasks.set(id,{k:'gate',id,sum,tier:txt(ev.tier,2)});
+ else if(type==='task.end'){markDone(id);LIVE.tasks.delete(id);log((ev.ok===false?'✕ Failed: ':'✓ ')+sum)}
+ else if(type==='approval.pending'){LIVE.approvals.set(id,{id,sum,tier:txt(ev.tier,2)});LIVE.tasks.set(id,{seen:Date.now(),k:'gate',id,sum,tier:txt(ev.tier,2)});
   if(!LIVE.done.has(id)&&!(LIVE.now&&LIVE.now.id===id)&&!LIVE.queue.some(q=>q.id===id))LIVE.queue.push({k:'gate',id,sum,tier:txt(ev.tier,2)});log('⏸ Waiting for approval: '+sum)}
- else if(type==='approval.done'){LIVE.approvals.delete(id);LIVE.tasks.delete(id);LIVE.done.add(id);LIVE.verdict={id,ok:ev.approved!==false};log((ev.approved===false?'Denied: ':'Approved: ')+sum)}
+ else if(type==='approval.done'){LIVE.approvals.delete(id);LIVE.tasks.delete(id);markDone(id);LIVE.verdict={id,ok:ev.approved!==false};log((ev.approved===false?'Denied: ':'Approved: ')+sum)}
  else if(type==='file.move'&&STORES.includes(ev.from)&&STORES.includes(ev.to)&&ev.from!==ev.to){LIVE.queue.push({k:'move',from:ev.from,to:ev.to,sum});log('⇄ '+sum)}
  else if(type==='brain'){setBrain(ev.brain);log(LIVE.brain==='backup'?'Main brain unreachable, running on backup brain.':'Back on the main brain.')}
  else if(type==='health'){if(Array.isArray(ev.connections)&&ev.connections.length){LIVE.health={at:Date.now(),items:ev.connections.slice(0,40)};renderHealth()}}
  else if(type==='heartbeat'){const bt=Date.parse(ev.ts);LIVE.lastBeat=isFinite(bt)&&bt<=Date.now()+60000?bt:Date.now();const n=(v,a,b)=>{v=+v;return isFinite(v)?clamp(v,a,b):null};
   const c=n(ev.cpu,0,100);if(c!=null){S.cpu=c;S.cpuHist.push(c);S.cpuHist.shift()}const t=n(ev.temp,0,120);if(t!=null)S.temp=Math.round(t);
   const dv=n(ev.devices,0,999),dt=n(ev.devicesTotal,1,999);if(dt!=null)S.devTotal=dt;if(dv!=null)S.devices=Math.min(dv,S.devTotal)}}
+// Tasks and approvals are re-sent every minute while they run. One with no update for 10 minutes
+// lost its end event (sync stopped, network blip): drop it so the Now box doesn't show it forever.
+const STALE_MS=10*60000,DONE_KEEP_MS=60*60000;LIVE.doneAt=new Map();
+function markDone(id){LIVE.done.add(id);LIVE.doneAt.set(id,Date.now())}
+function sweepLive(){const now=Date.now();let n=0;
+ LIVE.tasks.forEach((t,id)=>{if(now-(t.seen||now)>STALE_MS){LIVE.tasks.delete(id);LIVE.approvals.delete(id);markDone(id);n++;log('⌛ No update for 10 min, cleared: '+t.sum)}});
+ if(n){LIVE.queue=LIVE.queue.filter(q=>!q.id||!LIVE.done.has(q.id))}
+ LIVE.doneAt.forEach((at,id)=>{if(now-at>DONE_KEEP_MS){LIVE.doneAt.delete(id);LIVE.done.delete(id)}})}   // keeps the done list small on a deck left open for days
+setInterval(sweepLive,30000);
 function liveNext(){let d=0;while(LIVE.queue.length>1&&LIVE.queue[0].k!=='move'&&LIVE.done.has(LIVE.queue[0].id)){LIVE.queue.shift();d++}   // already finished: don't walk over for it
  if(d)LIVE.skipped+=d;
  if(LIVE.queue.length>3){const n=LIVE.queue.length-1;LIVE.queue.splice(0,n);LIVE.skipped+=n;log(`Skipped animating ${n} quick task${n>1?'s':''} to keep up.`)}

@@ -19,9 +19,14 @@ def emit(type, **fields):
     body = json.dumps({"type": type, **fields}).encode()
     req = urllib.request.Request(DECK_URL, body, {"Content-Type": "application/json", "Authorization": "Bearer " + DECK_TOKEN})
     try:
-        urllib.request.urlopen(req, timeout=1.5).read()
-    except Exception:
-        pass  # the deck is a window, not a dependency: never fail an action because it is offline
+        with urllib.request.urlopen(req, timeout=1.5) as r:
+            r.read()
+            return 200 <= r.status < 300
+    except Exception as e:
+        emit.last_error = f"{e.__class__.__name__}: {e}"
+        return False  # the deck is a window, not a dependency: report, never raise or block the action
+
+emit.last_error = ""
 
 @contextmanager
 def task(station, summary, tier=0, id=None):
