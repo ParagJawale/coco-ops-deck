@@ -10,10 +10,12 @@ emission goes through emit.sh like every other deck event.
 """
 import json, os, socket, subprocess, sys, time, urllib.request, urllib.error
 from pathlib import Path
+import config
 
 HERE = Path(__file__).resolve().parent
+CFG = config.load()
 CACHE = HERE / ".health-cache.json"
-SEEN = Path.home() / "workspace/goals/ops-deck-brain-feed-sync/hidden_files/seen.json"
+SEEN = Path(CFG["STATE_DIR"]) / "seen.json"
 NOW = int(time.time() * 1000)
 
 
@@ -46,22 +48,20 @@ def http_probe(url, timeout=6):
 
 def vps_probe():
     """One SSH call: deck, heartbeat age, BTC bot, voice server, tailscale."""
+    d, bot, voice = CFG["VPS_DECK_DIR"], CFG.get("BOT_PROCESS", ""), CFG.get("VOICE_PROCESS", "")
     remote = (
         "echo deck_svc=$(systemctl is-active coco-deck 2>/dev/null);"
         "echo deck_health=$(curl -s -m 3 http://127.0.0.1:8787/health);"
-        "echo hb_age=$(( $(date +%s) - $(stat -c %Y /root/coco-ops-deck/server/heartbeat.log 2>/dev/null || echo 0) ));"
-        "echo hb_last=$(tail -1 /root/coco-ops-deck/server/heartbeat.log 2>/dev/null);"
-        "echo btc=$(pgrep -fc 'live-bot-v2.py' || true);"
-        "echo voice=$(pgrep -fc 'coco-voice-server/server.py' || true);"
+        f"echo hb_age=$(( $(date +%s) - $(stat -c %Y {d}/server/heartbeat.log 2>/dev/null || echo 0) ));"
+        f"echo hb_last=$(tail -1 {d}/server/heartbeat.log 2>/dev/null);"
+        + (f"echo btc=$(pgrep -fc '{bot}' || true);" if bot else "")
+        + (f"echo voice=$(pgrep -fc '{voice}' || true);" if voice else "") +
         "tailscale status --json 2>/dev/null | python3 -c \"import json,sys;"
         "d=json.load(sys.stdin);p=d.get('Peer',{});"
         "print('ts_online=%d'%sum(1 for x in p.values() if x.get('Online')));"
         "print('ts_total=%d'%len(p))\" 2>/dev/null"
     )
-    cmd = ["ssh", "-i", str(Path.home() / ".ssh/id_ed25519"), "-o", "BatchMode=yes",
-           "-o", "UserKnownHostsFile=" + str(Path.home() / "workspace/vps-known-hosts"),
-           "-o", "ProxyCommand=python3 " + str(Path.home() / "workspace/vps-ssh-proxy.py") + " %h %p",
-           "-o", "ConnectTimeout=15", "root@100.64.242.105", remote]
+    cmd = config.ssh_base(CFG) + [remote]
     out = subprocess.run(cmd, capture_output=True, text=True, timeout=40).stdout
     kv = {}
     for line in out.splitlines():
@@ -81,7 +81,9 @@ def windows_mcp_probe():
     if prev.get("at") and time.time() - prev["at"] < 300:
         return item("windows-mcp", "PC Windows-MCP", prev["status"],
                     prev["detail"] + " (cached)", int(prev["at"] * 1000))
-    run = Path.home() / "workspace/windows-mcp-args/run.sh"
+    run = Path(CFG.get("WINDOWS_MCP_RUN", "")) if CFG.get("WINDOWS_MCP_RUN") else None
+    if not run or not run.exists():
+        return item("windows-mcp", "PC Windows-MCP", "grey", "not configured on this machine")
     t = time.time()
     try:
         r = subprocess.run([str(run), "list-tools"], capture_output=True,
@@ -134,7 +136,7 @@ def main():
                           else "bot process not found"))
         items.append(item("voice-server", "Coco call voice server",
                           "ok" if kv.get("voice", "0") not in ("0", "") else "bad",
-                          "process running on VPS port 53330" if kv.get("voice", "0") not in ("0", "")
+                          "process running on the VPS" if kv.get("voice", "0") not in ("0", "")
                           else "voice server process not found"))
         if "ts_total" in kv:
             on, tot = kv.get("ts_online", "?"), kv.get("ts_total", "?")
@@ -161,18 +163,19 @@ def main():
 
     # --- Task bridge on this VM ---
     try:
-        s = socket.create_connection(("127.0.0.1", 8765), timeout=3)
+        port = int(CFG.get("TASK_BRIDGE_PORT", "8765"))
+        s = socket.create_connection(("127.0.0.1", port), timeout=3)
         s.close()
-        items.append(item("task-bridge", "Task bridge", "ok", "listening on VM port 8765"))
+        items.append(item("task-bridge", "Task bridge", "ok", "listening"))
     except Exception:
-        items.append(item("task-bridge", "Task bridge", "bad", "nothing listening on port 8765"))
+        items.append(item("task-bridge", "Task bridge", "bad", "nothing listening"))
 
     # --- PC side ---
     items.append(windows_mcp_probe())
-    ok, detail = http_probe("http://money-maker.tail82f864.ts.net:53322/health")
+    ok, detail = http_probe(CFG["LINKTOU_HEALTH_URL"]) if CFG.get("LINKTOU_HEALTH_URL") else (None, "not configured")
     items.append(item("linktou-bridge", "Linktou bridge (PC)",
                       "grey" if ok is None else "ok" if ok else "bad", detail))
-    ok, detail = http_probe("http://100.108.233.59:53340/")
+    ok, detail = http_probe(CFG["LOCAL_RUNNER_URL"]) if CFG.get("LOCAL_RUNNER_URL") else (None, "not configured")
     items.append(item("local-runner", "Local Runner (PC)",
                       "grey" if ok is None else "ok" if ok else "bad", detail))
 

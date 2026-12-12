@@ -20,8 +20,10 @@ def main():
         total = len(peers)
     except Exception:
         online, total = 0, 0
-    emit("heartbeat", cpu=cpu, devices=online + 1, devicesTotal=total + 1)
-    print(f"heartbeat cpu={cpu} devices={online + 1}/{total + 1}")
+    ok = emit("heartbeat", cpu=cpu, devices=online + 1, devicesTotal=total + 1)
+    print(f"heartbeat cpu={cpu} devices={online + 1}/{total + 1}" + ("" if ok else f" NOT DELIVERED: {emit.last_error}"))
+    if not ok:
+        sys.exit(1)
 
 if __name__ == "__main__":
     main()

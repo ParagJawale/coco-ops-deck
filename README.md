@@ -351,6 +351,18 @@ The deck now mirrors Coco's real parallel work, not only PC tool calls:
   is a failed probe, grey is configured but honestly not live-probed. The
   server validates health events defensively and replays the last one to
   new page loads, separately from the task buffer.
+- **Setup on the brain machine**: machine-specific settings (VPS address and
+  SSH user, SSH key and proxy, state folder, probe URLs, process names) live in
+  `brain-feed/brain-feed.env`, which is git-ignored. Copy
+  `brain-feed/brain-feed.env.example` to `brain-feed.env` and fill it in. The
+  scripts stop with a clear message if it is missing.
+- **Failures are visible**: `coco_events.emit()` returns `True`/`False` (it
+  still never raises or blocks Coco), and `server/emit.py` and
+  `server/heartbeat.py` exit non-zero when the deck did not accept an event, so
+  `emit.sh`, `direct.py` and the sync's fail streak see real failures.
+- **Stale tasks clear**: a task or approval with no update for 10 minutes (its
+  end event was lost) is cleared from the Now box with a log line. Finished ids
+  are forgotten after an hour so a deck left open for days stays light.
 - **Layout**: the left column fits the window height, telemetry is compact,
   Connections flexes into the remaining space with internal scrolling, and
   shorter windows compact further automatically.

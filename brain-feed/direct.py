@@ -15,10 +15,13 @@ bodies, file contents, passwords, or private details.
 Stations: server, vaultA, vaultB, mobile, hub, command, lounge.
 """
 import json, os, subprocess, sys, time, uuid
+from pathlib import Path
+import config
 
-SEEN = "/home/hatch/workspace/goals/ops-deck-brain-feed-sync/hidden_files/seen.json"
-CURRENT = "/home/hatch/workspace/goals/ops-deck-brain-feed-sync/hidden_files/direct-current.json"
-EMIT = "/home/hatch/workspace/coco-ops-deck/brain-feed/emit.sh"
+CFG = config.load()
+SEEN = os.path.join(CFG["STATE_DIR"], "seen.json")
+CURRENT = os.path.join(CFG["STATE_DIR"], "direct-current.json")
+EMIT = str(Path(__file__).resolve().parent / "emit.sh")
 STATIONS = {"server", "vaultA", "vaultB", "mobile", "hub", "command", "lounge"}
 
 def load(path):
