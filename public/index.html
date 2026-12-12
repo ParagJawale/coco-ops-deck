@@ -376,26 +376,35 @@ const HEIGHT=1.86,SEAT=.53;
 // these names (file "Running.fbx" -> run... see tools/build-coco.mjs) and Coco starts using it, no code change.
 const ANIM={idle:['idle'],walk:['walk','walking'],run:['run','running','jog','jogging','walk','walking'],
  sitType:['sitting_typing','sit_typing','typing','sit','sitting'],sitRest:['sit','sitting','sitting_idle'],
- standType:['standing_typing','typing_standing','idle'],crouch:['pick_up','pickup','picking_up','crouch','idle'],plug:['kneeling','kneel','pick_up','picking_up','idle'],
+ standType:['standing_typing','typing_standing','idle'],crouch:['pick_up','pickup','picking_up','crouch','idle'],plug:['kneeling','kneel','picking_up_object','pick_up','picking_up','idle'],
+ walkPhone:['texting_and_walking','walking_texting','walk','walking'],
  wave:['wave','waving'],cheer:['cheer','cheering','victory','wave','waving'],think:['thinking','think','idle'],phone:['texting','phone','talking_on_phone','idle'],wait:['waiting','wait','idle']};
-const ONCE=/^(pick_up|pickup|picking_up|cheer|cheering|victory)$/;   // one-shot clips restart from frame 0
+const ONCE=/^(pick_up|pickup|picking_up|picking_up_object|cheer|cheering|victory)$/;   // one-shot clips restart from frame 0
+// Per-clip trim and speed, in clip seconds. Picking Up bends at 0.8-2.1 s, is upright by 4.4 s, then just holds.
+const CLIPCFG={picking_up:{from:.7,to:4.4,speed:1.5},picking_up_object:{from:0,to:2.5,speed:1.3}};
 const LIB={};   // clip library, independent of the model: name -> {clip, srcHip}
 const MODELS=[];  // [{name, gltf}]
 const norm=s=>String(s).toLowerCase().replace(/\.[a-z0-9]+$/,'').replace(/^[0-9a-f]{8}-/,'').replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'');
 const restHipOf=root=>{let y=0;root.traverse(o=>{if(!y&&/Hips$/.test(o.name.replace(/[:.]/g,'')))y=o.position.y});return y};
 function clipFor(p){for(const n of ANIM[p]||ANIM.idle)if(G.acts[n])return n;return G.acts.idle?'idle':Object.keys(G.acts)[0]}
-function clipDur(p,min){const n=clipFor(p),a=G.acts[n];return a?Math.max(min,a.getClip().duration*.85):min}
+function clipDur(p,min){const n=clipFor(p),a=G.acts[n];return a?Math.max(min,a.getClip().duration/((CLIPCFG[n]||{}).speed||1)*.9):min}
 function addClips(gltf,file){const srcHip=restHipOf(gltf.scene),added=[];
  gltf.animations.forEach((a,i)=>{let n=norm(a.name);if(!n||/^(mixamo_com|take_?\d*|armature.*|animation_?\d*|default)$/.test(n))n=norm(file)+(gltf.animations.length>1?'_'+i:'');
   LIB[n]={clip:a,srcHip};added.push(n);if(G.model)bindClip(n)});
  return added}
-function bindClip(n){const {clip,srcHip}=LIB[n],ratio=srcHip&&G.restHip?G.restHip/srcHip:1,c=clip.clone();
+function trimClip(clip,n){const cf=CLIPCFG[n];if(!cf)return clip.clone();const a=cf.from||0,b=Math.min(cf.to||clip.duration,clip.duration),c=clip.clone();
+ c.tracks.forEach(t=>{const keep=[];for(let i=0;i<t.times.length;i++)if(t.times[i]>=a-1e-4&&t.times[i]<=b+1e-4)keep.push(i);
+  if(!keep.length)return;const sz=t.getValueSize(),T2=new Float32Array(keep.length),V2=new Float32Array(keep.length*sz);
+  keep.forEach((k,j)=>{T2[j]=t.times[k]-a;for(let q=0;q<sz;q++)V2[j*sz+q]=t.values[k*sz+q]});t.times=T2;t.values=V2});
+ c.duration=b-a;return c}
+function bindClip(n){const {clip,srcHip}=LIB[n],ratio=srcHip&&G.restHip?G.restHip/srcHip:1,c=trimClip(clip,n);
  c.tracks.forEach(t=>{if(/Hips\.position$/.test(t.name)){const v=t.values,x0=v[0],z0=v[2],L=v.length;
    G.stride[n]=Math.hypot(v[L-3]-x0,v[L-1]-z0)*ratio*G.scale/Math.max(.01,c.duration);   // metres per clip-second, for foot-locked walking
    G.hip0[n]=v[1]*ratio*G.scale;
    for(let i=0;i<L;i+=3){v[i]=x0*ratio;v[i+1]*=ratio;v[i+2]=z0*ratio}}});   // the deck moves her; the clip stays in place
  if(G.acts[n])G.acts[n].stop();
  const a=G.mixer.clipAction(c);if(ONCE.test(n)){a.setLoop(T.LoopOnce);a.clampWhenFinished=true}
+ if(CLIPCFG[n]&&CLIPCFG[n].speed)a.timeScale=CLIPCFG[n].speed;
  a.play();a.setEffectiveWeight(G.w[n]||0);G.acts[n]=a;G.w[n]=G.w[n]||0}
 function setOpacity(root,o){root.traverse(x=>{if(x.isMesh&&x.material){x.material.transparent=o<1;x.material.opacity=o;x.material.depthWrite=o>.5}})}
 function bindModel(entry){const m=entry.gltf.scene;if(G.model===m)return;
@@ -477,7 +486,7 @@ const Q=[];let cur=null,pose='idle',idlePose='idle',idleT=0,bubbleTxt='';
 function cancel(){Q.length=0;cur=null;S.diag=S.coding=S.patching=false;G.phone.visible=false}
 function run(steps,msg){cancel();Q.push(...steps);if(msg)log(msg);idleT=0}
 const go=(x,z,r)=>({k:'go',x,z,run:r??S.rush});
-function goZone(id,r,dock){const z=ZONES[id],p=dock?z.dock:z.spot;return[go(p[0],p[1],r),{k:'face',h:dock?z.dh:z.h}]}
+function goZone(id,r,dock){const z=ZONES[id],p=dock?z.dock:z.spot,g=go(p[0],p[1],r);if(id==='mobile'&&!g.run)g.phone=true;return[g,{k:'face',h:dock?z.dh:z.h}]}   // heads to the Mobile Lab already on her phone
 const act=(pose,dur,o={})=>Object.assign({k:'act',pose,dur},o);
 function pickup(id,r){return[...goZone(id,r,true),act('crouch',clipDur('crouch',.75),{bubble:'Grabbing a file',start(){if(her.carry){log('Hands full — drop the current file first.');cancel()}else if(!files[id].length){log(`${ZONES[id].name} is empty.`);cancel()}},
  end(){her.carry=files[id].pop();rebuild(id);G.carry.material=fileM[her.carry]}})]}
@@ -499,7 +508,7 @@ function doZone(id){
 function stepStart(s){s.t=0;if(s.k==='go'){idlePose='idle';if(s.run&&her.energy<12){s.run=false;log('Too tired to run — walking instead.')}s.path=findPath(her.x,her.z,s.x,s.z)||[]}
  if(s.k==='act'){pose=s.pose;s.start&&s.start()}}
 function stepUpdate(s,dt){s.t+=dt;
- if(s.k==='go'){const sp=(s.run?2.7:1.5)*(her.energy<10?.8:1);pose=s.run?'run':'walk';her.speed=sp;let rem=sp*dt;
+ if(s.k==='go'){const sp=(s.run?3.3:s.phone&&G.acts[clipFor('walkPhone')]&&clipFor('walkPhone')!==clipFor('walk')?1.1:1.5)*(her.energy<10?.8:1);pose=s.run?'run':s.phone?'walkPhone':'walk';her.speed=sp;let rem=sp*dt;
   while(rem>0&&s.path.length){const p=s.path[0],dx=p[0]-her.x,dz=p[1]-her.z,d=Math.hypot(dx,dz);if(d<1e-4){s.path.shift();continue}
    her.wantH=Math.atan2(dx,dz);const m=Math.min(d,rem);her.x+=dx/d*m;her.z+=dz/d*m;rem-=m;if(m>=d-1e-6)s.path.shift()}
   if(!s.live)her.energy-=(s.run?1.2:.25)*dt;bubbleTxt=her.carry?'Carrying a file':'';return!s.path.length}
@@ -519,7 +528,7 @@ addEventListener('keyup',e=>{keys[e.code]=false});
 function keyMove(dt){let f=0,r=0;if(keys.KeyW||keys.ArrowUp)f++;if(keys.KeyS||keys.ArrowDown)f--;if(keys.KeyD||keys.ArrowRight)r++;if(keys.KeyA||keys.ArrowLeft)r--;
  if(!f&&!r)return false;if(cur||Q.length)cancel();idlePose='idle';
  const dx=-Math.sin(az)*f+Math.cos(az)*r,dz=-Math.cos(az)*f-Math.sin(az)*r,l=Math.hypot(dx,dz),runK=(keys.ShiftLeft||keys.ShiftRight)&&her.energy>8;
- const sp=runK?2.7:1.5,mx=dx/l*sp*dt,mz=dz/l*sp*dt;
+ const sp=runK?3.3:1.5,mx=dx/l*sp*dt,mz=dz/l*sp*dt;
  if(free(her.x+mx,her.z+mz)){her.x+=mx;her.z+=mz}else if(free(her.x+mx,her.z))her.x+=mx;else if(free(her.x,her.z+mz))her.z+=mz;
  her.wantH=Math.atan2(dx,dz);her.speed=sp;pose=runK?'run':'walk';her.energy-=(runK?1.2:.25)*dt;bubbleTxt=her.carry?'Carrying a file':'';return true}
 
@@ -560,6 +569,7 @@ function animCoco(dt){
  const sp=G.bones.mixamorigSpine1||G.bones.mixamorigSpine;if(sp&&bend>.002)sp.rotateX(bend);
  let off=0;sitW=0;for(const n in G.acts)if(/sit/.test(n)&&G.hip0[n]!=null){off+=G.w[n]*(SEAT+.08-G.hip0[n]);sitW+=G.w[n]}
  G.inner.position.y=off;
+ G.phone.visible=pose==='phone'||pose==='walkPhone';   // the phone prop follows the texting clips
  if(G.phone.visible){const h=G.bones.mixamorigRightHand;if(h){h.getWorldPosition(hv);G.phone.position.copy(hv);G.phone.rotation.set(-.6,her.h,0)}}
 }
 
@@ -639,7 +649,7 @@ function liveNext(){let d=0;while(LIVE.queue.length>1&&LIVE.queue[0].k!=='move'&
  if(d)LIVE.skipped+=d;
  if(LIVE.queue.length>3){const n=LIVE.queue.length-1;LIVE.queue.splice(0,n);LIVE.skipped+=n;log(`Skipped animating ${n} quick task${n>1?'s':''} to keep up.`)}
  const ev=LIVE.queue.shift();if(!ev)return;
- if(ev.k==='task'){LIVE.now=ev;const z=ZONES[ev.st];const steps=[go(z.spot[0],z.spot[1],false),{k:'face',h:z.h},act(POSE_AT[ev.st]||'standType',90,{bubble:ev.sum,until:ev.id,end(){if(LIVE.now===ev)LIVE.now=null;if(ev.st==='command'||ev.st==='lounge')idlePose='sitRest'}})];steps.forEach(s=>s.live=true);Q.push(...steps)}
+ if(ev.k==='task'){LIVE.now=ev;const z=ZONES[ev.st];const g0=go(z.spot[0],z.spot[1],false);if(ev.st==='mobile')g0.phone=true;const steps=[g0,{k:'face',h:z.h},act(POSE_AT[ev.st]||'standType',90,{bubble:ev.sum,until:ev.id,end(){if(LIVE.now===ev)LIVE.now=null;if(ev.st==='command'||ev.st==='lounge')idlePose='sitRest'}})];steps.forEach(s=>s.live=true);Q.push(...steps)}
  else if(ev.k==='gate'){LIVE.now=ev;const steps=[...goZone('hub'),act('wait',600,{bubble:'Waiting for your OK: '+ev.sum,until:ev.id,end(){if(LIVE.now===ev)LIVE.now=null;const v=LIVE.verdict&&LIVE.verdict.id===ev.id?LIVE.verdict.ok:true;
    Q.unshift(v?act('cheer',clipDur('cheer',1),{bubble:'Approved, on it'}):act('think',1.6,{bubble:'Denied, dropping it'}))}})];steps.forEach(s=>s.live=true);Q.push(...steps)}
  else if(ev.k==='move'){LIVE.now={sum:ev.sum};const steps=[...pickup(ev.from),...drop(ev.to),{k:'do',fn(){LIVE.now=null}}];steps.forEach(s=>s.live=true);Q.push(...steps)}}
