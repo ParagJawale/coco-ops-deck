@@ -226,14 +226,15 @@ these names and Coco uses it with no code change.
 | Resting | `sit`, `sitting`, `sitting_idle` |
 | Working at the racks | `standing_typing`, `typing_standing` |
 | Fetching or docking files | `pick_up`, `pickup`, `picking_up`, `crouch` |
-| Patching connectors | `kneeling`, `kneel`, `pick_up` |
+| Patching connectors | `kneeling`, `kneel`, `picking_up_object`, `pick_up` |
+| Walking to the Mobile Lab | `texting_and_walking`, `walking_texting` (falls back to a normal walk) |
 | Waving | `wave`, `waving` |
 | Approved | `cheer`, `cheering`, `victory` |
 | Thinking | `thinking`, `think` |
 | Using the phone | `texting`, `phone`, `talking_on_phone` |
 | Waiting at the gate | `waiting`, `wait` |
 
-Actions without their own clip fall back to idle with a procedural lean. The deck's Character panel shows
+Actions without their own clip fall back to idle with a procedural lean. Long clips can be trimmed and sped up in `CLIPCFG` in `public/index.html` (Picking Up uses 0.7 to 4.4 s at 1.5x, cutting the bend-down-and-up out of its 6.75 s). The deck's Character panel shows
 how many actions have their own animation.
 
 1. In Mixamo, apply a clip to your character. Download **FBX Binary, 30 fps, Without Skin**. For walk and run, leave **In Place** unticked.
