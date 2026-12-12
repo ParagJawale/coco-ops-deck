@@ -224,7 +224,7 @@ these names and Coco uses it with no code change.
 | Hurry | `run`, `running`, `jog`, `jogging` (falls back to a faster walk) |
 | Typing at the desk | `sitting_typing`, `sit_typing`, `typing`, `sit`, `sitting` |
 | Resting | `sit`, `sitting`, `sitting_idle` |
-| Working at the racks | `standing_typing`, `typing_standing` |
+| Working at the racks | `standing_typing`, `typing_standing`, then `texting` (checks diagnostics on her phone; Mixamo has no standing typing clip) |
 | Fetching or docking files | `pick_up`, `pickup`, `picking_up`, `crouch` |
 | Patching connectors | `kneeling`, `kneel`, `picking_up_object`, `pick_up` |
 | Walking to the Mobile Lab | `texting_and_walking`, `walking_texting` (falls back to a normal walk) |
