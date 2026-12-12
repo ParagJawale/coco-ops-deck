@@ -376,7 +376,7 @@ const HEIGHT=1.86,SEAT=.53;
 // these names (file "Running.fbx" -> run... see tools/build-coco.mjs) and Coco starts using it, no code change.
 const ANIM={idle:['idle'],walk:['walk','walking'],run:['run','running','jog','jogging','walk','walking'],
  sitType:['sitting_typing','sit_typing','typing','sit','sitting'],sitRest:['sit','sitting','sitting_idle'],
- standType:['standing_typing','typing_standing','idle'],crouch:['pick_up','pickup','picking_up','crouch','idle'],plug:['kneeling','kneel','picking_up_object','pick_up','picking_up','idle'],
+ standType:['standing_typing','typing_standing','texting','idle'],crouch:['pick_up','pickup','picking_up','crouch','idle'],plug:['kneeling','kneel','picking_up_object','pick_up','picking_up','idle'],
  walkPhone:['texting_and_walking','walking_texting','walk','walking'],
  wave:['wave','waving'],cheer:['cheer','cheering','victory','wave','waving'],think:['thinking','think','idle'],phone:['texting','phone','talking_on_phone','idle'],wait:['waiting','wait','idle']};
 const ONCE=/^(pick_up|pickup|picking_up|picking_up_object|cheer|cheering|victory)$/;   // one-shot clips restart from frame 0
@@ -569,7 +569,7 @@ function animCoco(dt){
  const sp=G.bones.mixamorigSpine1||G.bones.mixamorigSpine;if(sp&&bend>.002)sp.rotateX(bend);
  let off=0;sitW=0;for(const n in G.acts)if(G.seated&&G.seated[n]){off+=G.w[n]*(SEAT+.08-G.hip0[n]);sitW+=G.w[n]}
  G.inner.position.y=off;
- G.phone.visible=pose==='phone'||pose==='walkPhone';   // the phone prop follows the texting clips
+ G.phone.visible=pose==='phone'||pose==='walkPhone'||(pose==='standType'&&want==='texting');   // the phone prop follows the texting clips (also diagnostics at the racks)
  if(G.phone.visible){const h=G.bones.mixamorigRightHand;if(h){h.getWorldPosition(hv);G.phone.position.copy(hv);G.phone.rotation.set(-.6,her.h,0)}}
 }
 
