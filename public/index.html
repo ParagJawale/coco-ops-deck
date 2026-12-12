@@ -400,7 +400,7 @@ function trimClip(clip,n){const cf=CLIPCFG[n];if(!cf)return clip.clone();const a
 function bindClip(n){const {clip,srcHip}=LIB[n],ratio=srcHip&&G.restHip?G.restHip/srcHip:1,c=trimClip(clip,n);
  c.tracks.forEach(t=>{if(/Hips\.position$/.test(t.name)){const v=t.values,x0=v[0],z0=v[2],L=v.length;
    G.stride[n]=Math.hypot(v[L-3]-x0,v[L-1]-z0)*ratio*G.scale/Math.max(.01,c.duration);   // metres per clip-second, for foot-locked walking
-   G.hip0[n]=v[1]*ratio*G.scale;
+   G.hip0[n]=v[1]*ratio*G.scale;G.seated[n]=G.hip0[n]<G.restHip*G.scale*.75;   // seated clip (sitting, typing...): lift her onto the chair
    for(let i=0;i<L;i+=3){v[i]=x0*ratio;v[i+1]*=ratio;v[i+2]=z0*ratio}}});   // the deck moves her; the clip stays in place
  if(G.acts[n])G.acts[n].stop();
  const a=G.mixer.clipAction(c);if(ONCE.test(n)){a.setLoop(T.LoopOnce);a.clampWhenFinished=true}
@@ -413,7 +413,7 @@ function bindModel(entry){const m=entry.gltf.scene;if(G.model===m)return;
  const bb=new T.Box3().setFromObject(m),s=HEIGHT/Math.max(1e-6,bb.max.y-bb.min.y);m.scale.setScalar(s);m.position.y=-bb.min.y*s;
  const old=G.model?{model:G.model,mixer:G.mixer}:null,oldActs=G.acts;
  G.model=m;G.scale=s;G.restHip=restHipOf(m);G.bones={};m.traverse(o=>{if(o.isBone)G.bones[o.name.replace(/[:.]/g,'')]=o});
- G.mixer=new T.AnimationMixer(m);G.acts={};G.stride={};G.hip0={};
+ G.mixer=new T.AnimationMixer(m);G.acts={};G.stride={};G.hip0={};G.seated={};
  Object.keys(LIB).forEach(bindClip);
  for(const n in oldActs)if(G.acts[n])G.acts[n].time=oldActs[n].time%G.acts[n].getClip().duration;   // pick up mid-stride, no pop
  if(!Object.keys(G.w).some(n=>G.w[n]>0)&&G.acts.idle)G.w.idle=1;
@@ -567,7 +567,7 @@ function animCoco(dt){
  const fallback=want==='idle'&&pose!=='idle';   // no dedicated clip yet: lean in procedurally
  bend+=((fallback?BEND[pose]||0:0)-bend)*k;
  const sp=G.bones.mixamorigSpine1||G.bones.mixamorigSpine;if(sp&&bend>.002)sp.rotateX(bend);
- let off=0;sitW=0;for(const n in G.acts)if(/sit/.test(n)&&G.hip0[n]!=null){off+=G.w[n]*(SEAT+.08-G.hip0[n]);sitW+=G.w[n]}
+ let off=0;sitW=0;for(const n in G.acts)if(G.seated&&G.seated[n]){off+=G.w[n]*(SEAT+.08-G.hip0[n]);sitW+=G.w[n]}
  G.inner.position.y=off;
  G.phone.visible=pose==='phone'||pose==='walkPhone';   // the phone prop follows the texting clips
  if(G.phone.visible){const h=G.bones.mixamorigRightHand;if(h){h.getWorldPosition(hv);G.phone.position.copy(hv);G.phone.rotation.set(-.6,her.h,0)}}
