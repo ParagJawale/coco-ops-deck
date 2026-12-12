@@ -326,6 +326,34 @@ coco-ops-deck/
 | A new clip isn't used | Its name must match one in the Add animations table; check the clip list in the Character panel. |
 | Full screen doesn't work | Some embedded viewers block it; press **H** to hide the panels instead. |
 
+## Live wiring (added 10-11 Dec 2026)
+
+The deck now mirrors Coco's real parallel work, not only PC tool calls:
+
+- **Now box** lists every active task and pending approval with its status,
+  summary and station. Live-mirrored work does not drain the energy bar.
+- **Brain feed** (`brain-feed/`): a per-minute sync emits `task.start` /
+  `task.end` for running agents and `approval.pending` / `approval.done` for
+  pending approvals, re-emitting every minute because each on-screen pose
+  caps at 90 seconds. `direct.py start|end` covers multi-step work done
+  directly in chat. `emit.sh` SSHes to the VPS and runs `server/emit.py`
+  there, so the deck token never leaves the VPS.
+- **Heartbeat** (`server/heartbeat.py`, VPS cron every 5 minutes): real VPS
+  CPU and Tailscale device counts. The server replays the last heartbeat to
+  new page loads with its honest beat age, so the station cards fill in on
+  refresh instead of showing a dash. No invented defaults: cards show
+  "Waiting for first heartbeat" until a real beat arrives.
+- **Connections panel**: 16 ecosystem connections with status dot, one-line
+  detail and last-checked time, refreshed every 2 minutes by
+  `brain-feed/health.py` emitting a `health` event. Green is probed OK,
+  amber is degraded or stale (an OK older than 9 minutes reads amber), red
+  is a failed probe, grey is configured but honestly not live-probed. The
+  server validates health events defensively and replays the last one to
+  new page loads, separately from the task buffer.
+- **Layout**: the left column fits the window height, telemetry is compact,
+  Connections flexes into the remaining space with internal scrolling, and
+  shorter windows compact further automatically.
+
 ## Roadmap
 
 - [ ] Demo video

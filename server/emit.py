@@ -1,0 +1,11 @@
+"""Emit one deck event from stdin JSON. Token stays on this VPS (read from deck.env)."""
+import json, os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+for line in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "deck.env")):
+    k, _, v = line.strip().partition("=")
+    if k and v:
+        os.environ.setdefault(k, v)
+from coco_events import emit
+ev = json.load(sys.stdin)
+emit(ev.pop("type"), **ev)
+print("ok", ev.get("id"))

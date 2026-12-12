@@ -35,25 +35,44 @@ body{font:14px/1.45 Inter,system-ui,sans-serif;color:var(--ink);background:#efe3
 .col{position:absolute;top:14px;bottom:14px;display:flex;flex-direction:column;gap:12px;pointer-events:none;transition:transform .35s,opacity .35s}
 .colL{left:14px;width:282px}.colR{right:14px;width:318px}
 .colR .panel{overflow-y:auto;max-height:100%}
+.colL .panel{min-height:0}.colL .top,#tele{flex:none}
 body.bare .colL{transform:translateX(-110%);opacity:0}body.bare .colR{transform:translateX(110%);opacity:0}body.bare .hint{opacity:0}
-h1{font:700 26px/1.05 Outfit,sans-serif;margin:0;letter-spacing:.005em}
-h2{font:600 15px/1.2 Outfit,sans-serif;margin:0 0 8px;color:var(--ink)}
-.top{padding:14px 16px}
+h1{font:700 24px/1.05 Outfit,sans-serif;margin:0;letter-spacing:.005em}
+h2{font:600 15px/1.2 Outfit,sans-serif;margin:0 0 6px;color:var(--ink)}
+.top{padding:12px 14px}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.chip{font:600 12px/1 Outfit,sans-serif;padding:5px 8px;border-radius:999px;background:rgba(120,88,56,.1);color:var(--mut)}.chip.live{background:#1c1816;color:#f2cf8a}.chip.live::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#7fd08f;margin-right:6px}.chip.warn{background:#d9744f;color:#fff}
 .now{margin-top:10px;padding:9px 11px;border-radius:12px;background:#1c1816;color:#f7ecd9;display:grid;gap:2px}.now small{font:600 11px Outfit,sans-serif;color:#d9a55a}.now b{font:600 14px/1.3 Inter,sans-serif}.now span{font-size:12px;color:#c9b79c}
+.now ul{list-style:none;margin:8px 0 0;padding:7px 0 0;border-top:1px solid rgba(247,236,217,.16);display:grid;gap:5px}
+.now li{display:flex;gap:7px;align-items:baseline;font-size:12.5px;line-height:1.35;color:#e8dccb}
+.now li .tag{flex:none;font:600 10px/1 Outfit,sans-serif;letter-spacing:.04em;padding:3px 6px;border-radius:999px;background:rgba(217,165,90,.22);color:#e9c27a}
+.now li .tag.wait{background:rgba(217,116,79,.32);color:#f3b09a}
+.now li .tag.doing{background:#e9b04a;color:#1c1816}
+.now li small{margin-left:auto;flex:none;color:#c9b79c;font-size:11px}
+#conn{padding:11px 13px;flex:1.6 1 0;min-height:140px;overflow-y:auto}
+#conn h2{display:flex;align-items:baseline;gap:8px}
+#conn h2 small{margin-left:auto;font:600 11px Outfit,sans-serif;color:var(--mut)}
+#connList{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+#connList li{display:grid;grid-template-columns:10px 1fr auto;gap:3px 8px;align-items:baseline;padding:4px 0;border-bottom:1px solid rgba(120,88,56,.08)}
+#connList li:last-child{border-bottom:0}
+.hdot{width:9px;height:9px;border-radius:50%;background:#b8a894;align-self:center}
+.hdot.ok{background:#5da271}.hdot.warn{background:#d9a13b}.hdot.bad{background:#cf5b3a}.hdot.grey{background:#b8a894}
+#connList b{font:600 12.5px Inter,sans-serif}
+#connList .hd{grid-column:2;font-size:11.5px;color:var(--mut);line-height:1.3}
+#connList time{font:500 11px Outfit,sans-serif;color:#a5671f;white-space:nowrap}
+#connWait{font-size:12.5px;color:var(--mut);margin:2px 0}
 #drop{position:absolute;inset:12px;border:2px dashed #c9902f;border-radius:20px;background:rgba(255,248,236,.6);display:none;place-items:center;font:600 18px Outfit,sans-serif;color:#7a5520;z-index:5;pointer-events:none}#drop.on{display:grid}
 #headline{margin:6px 0 0;color:var(--mut);font-size:13px}
 #headline b{color:#a5671f;font-weight:600}
-#tele{padding:12px;display:grid;gap:7px}
-.card{all:unset;box-sizing:border-box;display:grid;grid-template-columns:1fr auto;gap:3px 8px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.55);cursor:pointer;border:1px solid transparent}
+#tele{padding:10px;display:grid;gap:6px}
+.card{all:unset;box-sizing:border-box;display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:7px 9px;border-radius:12px;background:rgba(255,255,255,.55);cursor:pointer;border:1px solid transparent}
 .card:hover,.card:focus-visible{border-color:var(--cy);outline:none}
 .ct{font-weight:600;font-size:13px;display:flex;align-items:center;gap:7px}
 .ct i{width:9px;height:9px;border-radius:3px;display:inline-block}
 .card b{font:600 14px Outfit,sans-serif;text-align:right;white-space:nowrap}
-.bar{grid-column:1/-1;height:6px;border-radius:4px;background:rgba(120,88,56,.12);overflow:hidden}
+.bar{grid-column:1/-1;height:5px;border-radius:4px;background:rgba(120,88,56,.12);overflow:hidden}
 .bar span{display:block;height:100%;border-radius:4px;transition:width .4s}
-.card small{grid-column:1/-1;color:var(--mut);font-size:12px}
-.logp{padding:12px 14px;flex:1;min-height:120px;display:flex;flex-direction:column}
+.card small{grid-column:1/-1;color:var(--mut);font-size:11.5px;line-height:1.3}
+.logp{padding:11px 13px;flex:1 1 0;min-height:0;display:flex;flex-direction:column}
 #log{list-style:none;margin:0;padding:0;overflow-y:auto;font-size:13px;flex:1}
 #log li{padding:4px 0;border-bottom:1px solid rgba(120,88,56,.1);color:#3d3129}
 #log time{color:#a5671f;font:500 12px Outfit,sans-serif;margin-right:6px}
@@ -91,12 +110,27 @@ select{min-height:40px;border-radius:10px;border:1px solid var(--line);backgroun
 .hint b{color:#fff;font-weight:600}
 .note{font-size:12px;color:var(--mut);margin:0}
 @media (max-width:1100px){.hint{display:none}}
+@media (max-height:900px){
+ .col{gap:9px}
+ h1{font-size:21px}.top{padding:10px 12px}.chips{margin-top:6px}#headline{font-size:12px;margin-top:4px}
+ #tele{padding:9px;gap:5px}.card{padding:6px 8px}.ct{font-size:12.5px}.card b{font-size:13px}.card small{font-size:11px}
+ #conn{padding:10px 12px;min-height:130px}#connList li{padding:3px 0}
+ .logp{padding:10px 12px}
+}
+@media (max-height:780px){
+ .col{top:10px;bottom:10px;gap:8px}
+ h1{font-size:19px}.top{padding:9px 11px}
+ #tele{padding:8px;gap:4px}.card{padding:5px 8px;gap:1px 8px}.ct{font-size:12px}.card b{font-size:12.5px}.bar{height:4px}.card small{font-size:10.5px;line-height:1.25}
+ #conn{min-height:118px}
+ h2{font-size:14px;margin-bottom:5px}
+}
 @media (max-width:900px){
  body{overflow:auto;height:auto}
  #stage{position:relative;height:68vh;min-height:380px}
  #ui{position:static;padding:10px;display:grid;gap:10px}
  .col{position:static;width:auto;display:contents}
  .colR .panel{max-height:none}
+ #conn{flex:none;max-height:340px}
  .logp{max-height:260px}
  #bare{display:none}
 }
@@ -116,13 +150,14 @@ select{min-height:40px;border-radius:10px;border:1px solid var(--line);backgroun
  <div class="col colL">
   <header class="panel top"><h1>Coco's Ops Deck</h1><div class="chips"><span class="chip" id="liveChip">Simulated</span><span class="chip" id="brainChip">Brain: Muse</span></div><p id="headline">All stations nominal.</p></header>
   <section class="panel" id="tele" aria-label="Station telemetry"></section>
+  <section class="panel" id="conn" aria-label="Connections health"><h2>Connections <small id="connSum"></small></h2><p id="connWait">Waiting for first check…</p><ul id="connList"></ul></section>
   <section class="panel logp"><h2>Activity</h2><ol id="log"></ol></section>
  </div>
  <div class="col colR">
   <section class="panel" id="ops">
    <div>
     <div class="who"><div class="ava" aria-hidden="true"></div><div><strong>Coco</strong><p id="status">Idle in the office</p></div></div>
-    <div class="now" aria-live="polite"><small>Now</small><b id="nowTxt">Idle, waiting for work</b><span id="nowMeta"></span></div>
+    <div class="now" aria-live="polite"><small>Now</small><b id="nowTxt">Idle, waiting for work</b><span id="nowMeta"></span><ul id="taskList"></ul></div>
     <div class="meter" title="Energy"><span id="energy"></span></div>
     <p class="note" id="energyTxt" style="margin-top:4px">Energy 86%</p>
    </div>
@@ -134,19 +169,7 @@ select{min-height:40px;border-radius:10px;border:1px solid var(--line);backgroun
      <button class="btn" data-a="mobile"><span class="dot" style="background:var(--gr)"></span>Test devices</button>
      <button class="btn" data-a="hub"><span class="dot" style="background:var(--vi)"></span>Patch connectors</button>
      <button class="btn" data-a="lounge"><span class="dot" style="background:var(--ye)"></span>Recharge</button>
-     <button class="btn" data-a="wave">Wave hello</button>
-     <button class="btn" data-a="think">Think it over</button>
      <button class="btn stop" data-a="stop">Stop</button>
-    </div>
-   </div>
-   <div>
-    <h2>Move files</h2>
-    <div class="xfer">
-     <select id="from" aria-label="From storage"></select><span>→</span><select id="to" aria-label="To storage"></select>
-    </div>
-    <div class="row" style="margin-top:7px">
-     <select id="count" aria-label="Number of files"><option value="1">1 file</option><option value="2" selected>2 files</option><option value="3">3 files</option><option value="5">5 files</option></select>
-     <button class="btn pri" id="xferGo">Transfer</button>
     </div>
    </div>
    <div>
@@ -433,7 +456,7 @@ function findPath(sx,sz,tx,tz){let[si,sj]=cellOf(sx,sz),[ti,tj]=cellOf(tx,tz);
  const out=[];let i=0;while(i<pts.length-1){let j=pts.length-1;while(j>i+1&&!los(pts[i],pts[j]))j--;out.push(pts[j]);i=j}return out}
 
 /* ---------- simulation state ---------- */
-const S={cpu:74,temp:48,devices:9,devTotal:12,commits:0,moved:0,diag:false,coding:false,patching:false,auto:false,rush:false,follow:false,cpuHist:Array(40).fill(70)};
+const S={cpu:null,temp:null,devices:null,devTotal:null,commits:0,moved:0,diag:false,coding:false,patching:false,auto:false,rush:false,follow:false,cpuHist:Array(40).fill(0)};
 const ZONES={
  server:{name:'Server Core',spot:[-3.5,-4.2],h:PI,dock:[-1.35,-4.35],dh:PI,lab:[-3.5,2.75,-5.3],col:'#ff5f9e'},
  vaultA:{name:'Vault A · hot storage',spot:[3.3,-3.95],h:PI,dock:[1.2,-4.3],dh:PI,lab:[3.3,2.65,-5.2],col:'#3ee8ff'},
@@ -466,8 +489,8 @@ function transfer(a,b,n){if(a===b){log('Pick two different storages.');return}co
  run(st,`Transfer job: ${n} file${n>1?'s':''} from ${ZONES[a].name} to ${ZONES[b].name}.`)}
 function doZone(id){
  if(id==='vaultA'||id==='vaultB'){fileOp(id);return}
- if(id==='server')run([...goZone('server'),act('standType',3.4,{bubble:'Running diagnostics…',start(){S.diag=true},end(){S.diag=false;S.cpu=Math.max(16,S.cpu-36);log(`Diagnostics done — CPU load down to ${Math.round(S.cpu)}%.`)}})],'Heading to Server Core for diagnostics.');
- if(id==='mobile')run([...goZone('mobile'),act('phone',2.6,{bubble:'Pairing devices…',start(){G.phone.visible=true},end(){G.phone.visible=false}}),act('think',1.3,{bubble:'Hmm, checking logs',end(){const n=Math.min(S.devTotal-S.devices,2+(Math.random()*2|0));S.devices+=n;log(n?`${n} device${n>1?'s':''} back online in Mobile Lab.`:'All mobile devices already online.')}})],'Off to the Mobile Lab.');
+ if(id==='server')run([...goZone('server'),act('standType',3.4,{bubble:'Running diagnostics…',start(){S.diag=true},end(){S.diag=false;if(S.cpu!=null)S.cpu=Math.max(16,S.cpu-36);log(S.cpu==null?'Diagnostics done.':`Diagnostics done, CPU load down to ${Math.round(S.cpu)}%.`)}})],'Heading to Server Core for diagnostics.');
+ if(id==='mobile')run([...goZone('mobile'),act('phone',2.6,{bubble:'Pairing devices…',start(){G.phone.visible=true},end(){G.phone.visible=false}}),act('think',1.3,{bubble:'Hmm, checking logs',end(){const n=S.devices==null?0:Math.min(S.devTotal-S.devices,2+(Math.random()*2|0));if(S.devices!=null)S.devices+=n;log(n?`${n} device${n>1?'s':''} back online in Mobile Lab.`:'All mobile devices already online.')}})],'Off to the Mobile Lab.');
  if(id==='hub')run([...goZone('hub'),act('plug',2.4,{bubble:'Patching connectors',start(){S.patching=true},end(){S.patching=false;const d=cables.filter(c=>!c.up).length;cables.forEach(c=>c.up=true);log(d?`Restored ${d} connector link${d>1?'s':''}.`:'All connector links healthy.')}}),act('cheer',1,{})],'Walking to the Connector Hub.');
  if(id==='command')run([...goZone('command'),act('sitType',4.5,{bubble:'Shipping code…',start(){S.coding=true},end(){S.coding=false;S.commits++;log(`Build #${S.commits} pushed from the Command Desk.`);idlePose='sitRest'}})],'Sitting down to code.');
  if(id==='lounge')run([...goZone('lounge'),act('sitRest',5,{bubble:'Recharging ☕',end(){idlePose='sitRest';log(`Recharged to ${Math.round(her.energy)}% energy.`)}})],'Taking a short break at the Recharge Pod.');
@@ -479,10 +502,10 @@ function stepUpdate(s,dt){s.t+=dt;
  if(s.k==='go'){const sp=(s.run?2.7:1.5)*(her.energy<10?.8:1);pose=s.run?'run':'walk';her.speed=sp;let rem=sp*dt;
   while(rem>0&&s.path.length){const p=s.path[0],dx=p[0]-her.x,dz=p[1]-her.z,d=Math.hypot(dx,dz);if(d<1e-4){s.path.shift();continue}
    her.wantH=Math.atan2(dx,dz);const m=Math.min(d,rem);her.x+=dx/d*m;her.z+=dz/d*m;rem-=m;if(m>=d-1e-6)s.path.shift()}
-  her.energy-=(s.run?1.2:.25)*dt;bubbleTxt=her.carry?'Carrying a file':'';return!s.path.length}
+  if(!s.live)her.energy-=(s.run?1.2:.25)*dt;bubbleTxt=her.carry?'Carrying a file':'';return!s.path.length}
  her.speed=0;
  if(s.k==='face'){her.wantH=s.h;pose=idlePose;return s.t>.45}
- if(s.k==='act'){pose=s.pose;bubbleTxt=s.bubble||'';if(s.pose!=='sitRest'&&s.pose!=='wave')her.energy-=.3*dt;if(s.pose==='sitRest'&&s.dur>3)her.energy+=9*dt;return s.t>=s.dur||(s.until!=null&&LIVE.done.has(s.until)&&s.t>1.4)}
+ if(s.k==='act'){pose=s.pose;bubbleTxt=s.bubble||'';if(!s.live&&s.pose!=='sitRest'&&s.pose!=='wave')her.energy-=.3*dt;if(s.pose==='sitRest'&&s.dur>3)her.energy+=9*dt;return s.t>=s.dur||(s.until!=null&&LIVE.done.has(s.until)&&s.t>1.4)}
  if(s.k==='do'){s.fn();return true}return true}
 
 /* ---------- keyboard ---------- */
@@ -549,7 +572,7 @@ function drawScreen(){const x=scr.x;x.fillStyle='#16120f';x.fillRect(0,0,512,300
  lines.slice(-9).forEach((l,i)=>{x.fillStyle=l.startsWith('✓')?'#9fd0ac':l.includes('fn ')||l.includes('await')?'#f2c46e':i%3?'#e8dccb':'#f6d9a6';x.fillText(l,16,58+i*27)});scr.t.needsUpdate=true}
 function typeTick(){const s=SNIP[snip%SNIP.length];ch+=2;if(ch>s.length){code.push(s);if(code.length>9)code.shift();snip++;ch=0}drawScreen()}
 function drawChart(){const x=chart.x;x.clearRect(0,0,512,280);x.fillStyle='rgba(28,24,22,.86)';x.beginPath();x.roundRect?x.roundRect(0,0,512,280,22):x.rect(0,0,512,280);x.fill();
- x.fillStyle='#fff';x.font='600 24px sans-serif';x.fillText('CPU load — last 40 s',24,42);x.fillStyle=S.cpu>88?'#e58a66':'#e9b04a';x.font='700 40px sans-serif';x.fillText(Math.round(S.cpu)+'%',380,48);
+ x.fillStyle='#fff';x.font='600 24px sans-serif';x.fillText('CPU load — last 40 s',24,42);x.fillStyle=S.cpu!=null&&S.cpu>88?'#e58a66':'#e9b04a';x.font='700 40px sans-serif';x.fillText(S.cpu==null?'—':Math.round(S.cpu)+'%',380,48);
  const h=S.cpuHist,W=464,H=170,ox=24,oy=250;x.strokeStyle='rgba(255,255,255,.12)';x.lineWidth=1;[0,.5,1].forEach(f=>{x.beginPath();x.moveTo(ox,oy-H*f);x.lineTo(ox+W,oy-H*f);x.stroke()});
  const gr=x.createLinearGradient(0,oy-H,0,oy);gr.addColorStop(0,'rgba(233,176,74,.45)');gr.addColorStop(1,'rgba(233,176,74,0)');
  x.beginPath();h.forEach((v,i)=>{const px=ox+i/(h.length-1)*W,py=oy-v/100*H;i?x.lineTo(px,py):x.moveTo(px,py)});x.lineTo(ox+W,oy);x.lineTo(ox,oy);x.fillStyle=gr;x.fill();
@@ -571,11 +594,11 @@ function animWorld(dt){
  cables.forEach((c,ci)=>{c.m.emissive.setHex(c.up?HONEY:TERRA);c.m.color.setHex(c.up?HONEY:0x7a3a2a);c.m.emissiveIntensity=c.up?1+Math.sin(time*4+ci)*.3:.35;
   c.pk.forEach((p,i)=>{p.visible=c.up;if(c.up)c.curve.getPointAt(Math.min(.995,Math.max(0,(time*.35+i/3+ci*.13)%1)),p.position)})});
  holo.rotation.y=time*1.1;holo.position.y=1.55+Math.sin(time*2)*.04;
- const lit=Math.round(S.devices/S.devTotal*4);devScreens.forEach((s,i)=>{s.material.emissive.setHex(i<lit?SAGE:0x221d1a);s.material.color.setHex(i<lit?SAGE:0x221d1a)});
+ const lit=S.devices==null?0:Math.round(S.devices/S.devTotal*4);devScreens.forEach((s,i)=>{s.material.emissive.setHex(i<lit?SAGE:0x221d1a);s.material.color.setHex(i<lit?SAGE:0x221d1a)});
  cores.forEach((c,i)=>{const f=clamp(files.vaultA.length/MAXF,0,1);c.scale.y=Math.max(.03,f*1.72)});
  tabs.forEach((t,i)=>{t.material=i<files.vaultB.length*2?ledM[3]:ledM[2]});
  simT+=dt;if(simT>1){simT=0;
-  if(LIVE.on){S.temp=S.temp||Math.round(28+S.cpu*.28);drawChart()}else{
+  if(LIVE.on){if(S.cpu!=null)S.temp=S.temp||Math.round(28+S.cpu*.28);drawChart()}else{if(S.cpu==null){S.cpu=74;S.devices=9;S.devTotal=12}
   if(!S.diag)S.cpu=clamp(S.cpu+rnd(.2,1.5)+(S.coding?.6:0),5,99);S.temp=Math.round(28+S.cpu*.28);S.cpuHist.push(S.cpu);S.cpuHist.shift();drawChart();
   if(S.cpu>90&&!S.cpuAlert){S.cpuAlert=true;log('⚠ Server Core above 90% — click it to send Coco.')}if(S.cpu<80)S.cpuAlert=false;
   if(Math.random()<.06&&S.devices>4){S.devices--;log('A test device dropped off in the Mobile Lab.')}
@@ -587,7 +610,7 @@ function animWorld(dt){
    {id, type: task.start|task.end|approval.pending|approval.done|file.move|brain|heartbeat,
     station: server|vaultA|vaultB|mobile|hub|command|lounge, summary, tier, ok, approved, from, to, brain, cpu, temp, devices, devicesTotal}
    On claude.ai the feed can't connect, so the deck stays simulated. */
-const LIVE={on:false,es:null,brain:'muse',now:null,queue:[],approvals:new Map(),done:new Set(),lastEv:0,skipped:0};
+const LIVE={on:false,es:null,brain:'muse',now:null,queue:[],tasks:new Map(),approvals:new Map(),done:new Set(),lastEv:0,skipped:0,health:null,lastBeat:0};
 const POSE_AT={mobile:'phone',command:'sitType',server:'standType',hub:'plug',vaultA:'crouch',vaultB:'crouch',lounge:'sitRest'};
 const txt=(v,n=140)=>String(v??'').replace(/[\u0000-\u001f]/g,' ').slice(0,n);
 function setLive(on,why){LIVE.on=on;const c=$('liveChip');c.textContent=on?'Live':why||'Simulated';c.className='chip'+(on?' live':'');
@@ -600,23 +623,26 @@ function liveConnect(){if(typeof EventSource==='undefined')return;let opened=fal
   es.onmessage=e=>{let ev;try{ev=JSON.parse(e.data)}catch(_){return}if(ev&&typeof ev==='object')onEvent(ev)};
   es.onerror=()=>{if(!opened){es.close();setLive(false)}else{setLive(false,'Reconnecting…')}}}catch(_){setLive(false)}}
 function onEvent(ev){const type=txt(ev.type,24),id=txt(ev.id,64),st=ZONES[ev.station]?ev.station:null,sum=txt(ev.summary)||'Working';LIVE.lastEv=time;
- if(type==='task.start'&&st){LIVE.queue.push({k:'task',id,st,sum,tier:txt(ev.tier,2)});log('▶ '+sum)}
- else if(type==='task.end'){LIVE.done.add(id);log((ev.ok===false?'✕ Failed: ':'✓ ')+sum)}
- else if(type==='approval.pending'){LIVE.approvals.set(id,{id,sum,tier:txt(ev.tier,2)});LIVE.queue.push({k:'gate',id,sum,tier:txt(ev.tier,2)});log('⏸ Waiting for approval: '+sum)}
- else if(type==='approval.done'){LIVE.approvals.delete(id);LIVE.done.add(id);LIVE.verdict={id,ok:ev.approved!==false};log((ev.approved===false?'Denied: ':'Approved: ')+sum)}
+ if(type==='task.start'&&st){if(!LIVE.done.has(id)){LIVE.tasks.set(id,{k:'task',id,st,sum,tier:txt(ev.tier,2)});
+  if(!(LIVE.now&&LIVE.now.id===id)&&!LIVE.queue.some(q=>q.id===id))LIVE.queue.push({k:'task',id,st,sum,tier:txt(ev.tier,2)});log('▶ '+sum)}}
+ else if(type==='task.end'){LIVE.done.add(id);LIVE.tasks.delete(id);log((ev.ok===false?'✕ Failed: ':'✓ ')+sum)}
+ else if(type==='approval.pending'){LIVE.approvals.set(id,{id,sum,tier:txt(ev.tier,2)});LIVE.tasks.set(id,{k:'gate',id,sum,tier:txt(ev.tier,2)});
+  if(!LIVE.done.has(id)&&!(LIVE.now&&LIVE.now.id===id)&&!LIVE.queue.some(q=>q.id===id))LIVE.queue.push({k:'gate',id,sum,tier:txt(ev.tier,2)});log('⏸ Waiting for approval: '+sum)}
+ else if(type==='approval.done'){LIVE.approvals.delete(id);LIVE.tasks.delete(id);LIVE.done.add(id);LIVE.verdict={id,ok:ev.approved!==false};log((ev.approved===false?'Denied: ':'Approved: ')+sum)}
  else if(type==='file.move'&&STORES.includes(ev.from)&&STORES.includes(ev.to)&&ev.from!==ev.to){LIVE.queue.push({k:'move',from:ev.from,to:ev.to,sum});log('⇄ '+sum)}
  else if(type==='brain'){setBrain(ev.brain);log(LIVE.brain==='backup'?'Main brain unreachable, running on backup brain.':'Back on the main brain.')}
- else if(type==='heartbeat'){const n=(v,a,b)=>{v=+v;return isFinite(v)?clamp(v,a,b):null};
+ else if(type==='health'){if(Array.isArray(ev.connections)&&ev.connections.length){LIVE.health={at:Date.now(),items:ev.connections.slice(0,40)};renderHealth()}}
+ else if(type==='heartbeat'){const bt=Date.parse(ev.ts);LIVE.lastBeat=isFinite(bt)&&bt<=Date.now()+60000?bt:Date.now();const n=(v,a,b)=>{v=+v;return isFinite(v)?clamp(v,a,b):null};
   const c=n(ev.cpu,0,100);if(c!=null){S.cpu=c;S.cpuHist.push(c);S.cpuHist.shift()}const t=n(ev.temp,0,120);if(t!=null)S.temp=Math.round(t);
   const dv=n(ev.devices,0,999),dt=n(ev.devicesTotal,1,999);if(dt!=null)S.devTotal=dt;if(dv!=null)S.devices=Math.min(dv,S.devTotal)}}
 function liveNext(){let d=0;while(LIVE.queue.length>1&&LIVE.queue[0].k!=='move'&&LIVE.done.has(LIVE.queue[0].id)){LIVE.queue.shift();d++}   // already finished: don't walk over for it
  if(d)LIVE.skipped+=d;
  if(LIVE.queue.length>3){const n=LIVE.queue.length-1;LIVE.queue.splice(0,n);LIVE.skipped+=n;log(`Skipped animating ${n} quick task${n>1?'s':''} to keep up.`)}
  const ev=LIVE.queue.shift();if(!ev)return;
- if(ev.k==='task'){LIVE.now=ev;const z=ZONES[ev.st];Q.push(go(z.spot[0],z.spot[1],false),{k:'face',h:z.h},act(POSE_AT[ev.st]||'standType',90,{bubble:ev.sum,until:ev.id,end(){if(LIVE.now===ev)LIVE.now=null;if(ev.st==='command'||ev.st==='lounge')idlePose='sitRest'}}))}
- else if(ev.k==='gate'){LIVE.now=ev;Q.push(...goZone('hub'),act('wait',600,{bubble:'Waiting for your OK: '+ev.sum,until:ev.id,end(){if(LIVE.now===ev)LIVE.now=null;const v=LIVE.verdict&&LIVE.verdict.id===ev.id?LIVE.verdict.ok:true;
-   Q.unshift(v?act('cheer',clipDur('cheer',1),{bubble:'Approved, on it'}):act('think',1.6,{bubble:'Denied, dropping it'}))}}))}
- else if(ev.k==='move'){LIVE.now={sum:ev.sum};Q.push(...pickup(ev.from),...drop(ev.to),{k:'do',fn(){LIVE.now=null}})}}
+ if(ev.k==='task'){LIVE.now=ev;const z=ZONES[ev.st];const steps=[go(z.spot[0],z.spot[1],false),{k:'face',h:z.h},act(POSE_AT[ev.st]||'standType',90,{bubble:ev.sum,until:ev.id,end(){if(LIVE.now===ev)LIVE.now=null;if(ev.st==='command'||ev.st==='lounge')idlePose='sitRest'}})];steps.forEach(s=>s.live=true);Q.push(...steps)}
+ else if(ev.k==='gate'){LIVE.now=ev;const steps=[...goZone('hub'),act('wait',600,{bubble:'Waiting for your OK: '+ev.sum,until:ev.id,end(){if(LIVE.now===ev)LIVE.now=null;const v=LIVE.verdict&&LIVE.verdict.id===ev.id?LIVE.verdict.ok:true;
+   Q.unshift(v?act('cheer',clipDur('cheer',1),{bubble:'Approved, on it'}):act('think',1.6,{bubble:'Denied, dropping it'}))}})];steps.forEach(s=>s.live=true);Q.push(...steps)}
+ else if(ev.k==='move'){LIVE.now={sum:ev.sum};const steps=[...pickup(ev.from),...drop(ev.to),{k:'do',fn(){LIVE.now=null}}];steps.forEach(s=>s.live=true);Q.push(...steps)}}
 
 /* ---------- camera ---------- */
 let az=PI/4,el=.62,zoom=1;const target=new V3(0,.4,0),home=new V3(0,.4,0);
@@ -659,9 +685,6 @@ function place(el,p){tv.copy(p).project(cam);const w=stage.clientWidth,h=stage.c
 const CARDS=[['server','Server Core','#d9744f'],['vaultA','Vault A · hot','#e9b04a'],['vaultB','Vault B · cold','#d98f97'],['mobile','Mobile Lab','#7fa88b'],['hub','Connector Hub','#b9a07a'],['command','Command Desk','#1c1816']];
 document.getElementById('tele').innerHTML='<h2>Station telemetry</h2>'+CARDS.map(([id,n,c])=>`<button class="card" data-z="${id}"><span class="ct"><i style="background:${c}"></i>${n}</span><b id="v-${id}"></b><span class="bar"><span id="b-${id}" style="background:${c}"></span></span><small id="s-${id}"></small></button>`).join('');
 document.getElementById('tele').addEventListener('click',e=>{const b=e.target.closest('.card');if(b)doZone(b.dataset.z)});
-const opt=STORES.map(id=>`<option value="${id}">${ZONES[id].name.split(' · ')[0]}</option>`).join('');
-const fromS=document.getElementById('from'),toS=document.getElementById('to');fromS.innerHTML=opt;toS.innerHTML=opt;toS.value='vaultB';
-document.getElementById('xferGo').onclick=()=>transfer(fromS.value,toS.value,+document.getElementById('count').value);
 document.getElementById('acts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;
  if(a==='stop'){cancel();log('Stopped.');return}if(a==='wave')return run([act('wave',1.8,{bubble:'Hi there!'})]);if(a==='think')return run([act('think',2.4,{bubble:'Thinking…'})]);doZone(a)});
 const MOODS={day:{label:'Daylight',sw:'#f7efe2',bg:'linear-gradient(180deg,#f6ecdf,#ead9c3)',hemi:[0xfff6ea,0xb89c7c,.5],sun:[0xfff0da,.72],fill:.18,amb:.06,sky:0xffffff},
@@ -683,21 +706,50 @@ const $=id=>document.getElementById(id);
 function setCard(id,v,pct,s){$('v-'+id).textContent=v;$('b-'+id).style.width=clamp(pct,0,100)+'%';$('s-'+id).textContent=s}
 function ui(){
  const up=cables.filter(c=>c.up).length;
- setCard('server',Math.round(S.cpu)+'%',S.cpu,`CPU load · ${S.temp}°C · ${files.server.length} files cached`);
+ const beat=LIVE.lastBeat?` · beat ${ago(Date.now()-LIVE.lastBeat)}`:'';
+ setCard('server',S.cpu==null?'—':Math.round(S.cpu)+'%',S.cpu||0,S.cpu==null?'Waiting for first heartbeat':`Live heartbeat CPU${S.temp!=null?' · '+S.temp+'°C':''}${beat} · ${files.server.length} files cached`);
  setCard('vaultA',`${files.vaultA.length}/${MAXF}`,files.vaultA.length/MAXF*100,'Files in hot storage');
  setCard('vaultB',`${files.vaultB.length}/${MAXF}`,files.vaultB.length/MAXF*100,'Files in cold archive');
- setCard('mobile',`${S.devices}/${S.devTotal}`,S.devices/S.devTotal*100,`Devices online · ${files.mobile.length} files`);
+ setCard('mobile',S.devices==null?'—':`${S.devices}/${S.devTotal}`,S.devices==null?0:S.devices/S.devTotal*100,S.devices==null?'Waiting for first heartbeat':`Live heartbeat devices online${beat} · ${files.mobile.length} files`);
  setCard('hub',`${up}/${cables.length}`,up/cables.length*100,'Connector links live');
  setCard('command',`${S.commits}`,Math.min(100,S.commits*10),`Builds shipped · ${S.moved} files moved`);
- const lb={server:`CPU ${Math.round(S.cpu)}%`,vaultA:`${files.vaultA.length}/${MAXF} files`,vaultB:`${files.vaultB.length}/${MAXF} files`,mobile:`${S.devices}/${S.devTotal} online`,hub:`${up}/${cables.length} links`,command:`${S.commits} builds`,lounge:`Energy ${Math.round(her.energy)}%`};
+ const lb={server:S.cpu==null?'CPU —':`CPU ${Math.round(S.cpu)}%`,vaultA:`${files.vaultA.length}/${MAXF} files`,vaultB:`${files.vaultB.length}/${MAXF} files`,mobile:S.devices==null?'devices —':`${S.devices}/${S.devTotal} online`,hub:`${up}/${cables.length} links`,command:`${S.commits} builds`,lounge:`Energy ${Math.round(her.energy)}%`};
  labs.forEach(l=>{l.s.textContent=lb[l.id];l.d.classList.toggle('alert',(l.id==='server'&&S.cpu>88)||(l.id==='hub'&&(up<cables.length||LIVE.approvals.size>0))||(l.id==='lounge'&&her.energy<20))});
  $('energy').style.width=her.energy+'%';$('energyTxt').textContent=`Energy ${Math.round(her.energy)}%${her.energy<20?' — needs a recharge':''}`;
  $('status').textContent=bubbleTxt||(pose==='walk'?'Walking':pose==='run'?'Hurrying':idlePose==='sitRest'?'Sitting':'Idle in the office')+(her.carry?' · holding a file':'');
- const issues=[];if(S.cpu>88)issues.push(`Server Core at <b>${Math.round(S.cpu)}%</b>`);if(up<cables.length)issues.push(`<b>${cables.length-up}</b> connector link${cables.length-up>1?'s':''} down`);if(S.devices<S.devTotal-3)issues.push(`<b>${S.devTotal-S.devices}</b> devices offline`);
+ const issues=[];if(S.cpu!=null&&S.cpu>88)issues.push(`Server Core at <b>${Math.round(S.cpu)}%</b>`);if(up<cables.length)issues.push(`<b>${cables.length-up}</b> connector link${cables.length-up>1?'s':''} down`);if(S.devices!=null&&S.devices<S.devTotal-3)issues.push(`<b>${S.devTotal-S.devices}</b> devices offline`);
  $('headline').innerHTML=issues.length?issues.join(' · ')+' — dispatch Coco.':'All stations nominal. Click anywhere to put Coco to work.'}
 const nowFor=()=>{if(LIVE.on){const n=LIVE.now;return n?n.sum:LIVE.queue.length?'Up next: '+LIVE.queue[0].sum:LIVE.approvals.size?'Waiting for your approval':'Idle, waiting for work'}return bubbleTxt||(pose==='walk'?'Walking':pose==='run'?'Hurrying':'Idle in the office')};
+function renderTasks(){const ul=$('taskList');if(!LIVE.on){if(ul.children.length)ul.replaceChildren();return}
+ const sig=[...LIVE.tasks.keys()].join('|')+'#'+(LIVE.now&&LIVE.now.id||'');
+ if(sig===renderTasks._sig)return;renderTasks._sig=sig;ul.replaceChildren();
+ const nowId=LIVE.now&&LIVE.now.id;
+ LIVE.tasks.forEach(t=>{const li=document.createElement('li');
+  const tag=document.createElement('span');const isNow=t.id===nowId,inQ=LIVE.queue.some(q=>q.id===t.id);
+  tag.className='tag'+(t.k==='gate'?' wait':isNow?' doing':'');
+  tag.textContent=t.k==='gate'?(isNow?'WAITING':'APPROVAL'):(isNow?'DOING':inQ?'QUEUED':'ACTIVE');li.appendChild(tag);
+  const s=document.createElement('span');s.textContent=t.sum;li.appendChild(s);
+  const m=document.createElement('small');m.textContent=(t.st?ZONES[t.st].name.split(' · ')[0]:'Hub')+(t.tier?' · T'+t.tier:'');li.appendChild(m);
+  ul.appendChild(li)})}
+function ago(ms){const s=Math.max(0,Math.round(ms/1000));if(s<50)return'now';const m=Math.round(s/60);if(m<60)return m+'m ago';return Math.round(m/60)+'h ago'}
+function renderHealth(){const ul=document.getElementById('connList'),wait=document.getElementById('connWait'),sum=document.getElementById('connSum');
+ if(!ul)return;const h=LIVE.health;
+ if(!h){if(wait)wait.style.display='';if(sum)sum.textContent='';return}
+ if(wait)wait.style.display='none';
+ const now=Date.now(),counts={ok:0,warn:0,bad:0,grey:0};ul.replaceChildren();
+ h.items.forEach(c=>{let st=['ok','warn','bad','grey'].includes(c.status)?c.status:'grey';
+  const at=+c.checkedAt||h.at;if(st==='ok'&&now-at>9*60000)st='warn';   // probed OK but stale reads amber
+  counts[st]++;
+  const li=document.createElement('li');
+  const d=document.createElement('span');d.className='hdot '+st;d.title=st;li.appendChild(d);
+  const b=document.createElement('b');b.textContent=txt(c.name,48)||'Connection';li.appendChild(b);
+  const t=document.createElement('time');t.textContent=ago(now-at);li.appendChild(t);
+  const hd=document.createElement('span');hd.className='hd';hd.textContent=txt(c.detail,110);li.appendChild(hd);
+  ul.appendChild(li)});
+ if(sum)sum.textContent=[counts.ok?counts.ok+' ok':'',counts.warn?counts.warn+' warn':'',counts.bad?counts.bad+' down':'',counts.grey?counts.grey+' not probed':''].filter(Boolean).join(' · ')}
+setInterval(renderHealth,30000);
 function uiNow(){$('nowTxt').textContent=nowFor();const n=LIVE.now;
- $('nowMeta').textContent=LIVE.on?[n&&n.tier?'Tier '+n.tier:'',`${LIVE.queue.length} queued`,`${LIVE.approvals.size} awaiting approval`].filter(Boolean).join(' · '):'Simulated: these actions are demo work'}
+ $('nowMeta').textContent=LIVE.on?[n&&n.tier?'Tier '+n.tier:'',`${LIVE.queue.length} queued`,`${LIVE.approvals.size} awaiting approval`].filter(Boolean).join(' · '):'Simulated: these actions are demo work';renderTasks()}
 setInterval(()=>{ui();uiNow()},250);
 const modelSel=$('modelSel'),glbIn=$('glbIn');
 function renderCharUI(){modelSel.innerHTML=MODELS.map((m,i)=>`<option value="${i}">${m.name.replace(/[&<>"']/g,'')}</option>`).join('');const i=MODELS.findIndex(m=>m.name===G.cur);if(i>=0)modelSel.value=i;

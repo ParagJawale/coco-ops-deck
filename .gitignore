@@ -1,4 +1,8 @@
 node_modules/
 *.log
 .env
+deck.env
 .DS_Store
+__pycache__/
+*.bak-*
+.health-cache.json
