@@ -58,7 +58,7 @@ Say the thesis once, at 0:25, and never explain it again. The next twelve minute
 | 0:25-0:40 | **The thesis line** | The whole channel in one sentence |
 | 0:40-1:00 | What I actually wanted | Contract |
 | 1:00-1:25 | What she started with | Setup, fast |
-| 1:25-2:10 | **Tailscale: how everything got connected** | Reveal 1 |
+| 1:25-2:20 | **Tailscale + the storage server** | Reveal 1 (+ the lid-shut test) |
 | 2:10-3:40 | **PC + browser: Windows MCP and agent browser** | Reveal 2 + test |
 | 3:40-5:50 | **The phone: the NectarLink story** | Reveal 3 + test (best maker story) |
 | 5:50-7:20 | **The office** | Reveal 4 — proof she does real work |
@@ -72,8 +72,8 @@ Scripted pattern interrupts (shot or location change, planned here not in the ed
 **0:12, 0:40, 1:25, 2:10, 3:40, 5:50, 7:20, 8:50, 10:30, 11:20, 12:40.**
 
 Open loops: two only. The call (opened 0:00, paid 8:50) and the body (opened 12:40, paid Ep 2).
-**The storage server does not get a tease** — either explain why you bought it inside the Tailscale
-section, or leave it out. Do not say "I'll tell you why later" and then not.
+**The storage server is explained in place**, inside the Tailscale section, with a test — not
+teased for later.
 
 ---
 
@@ -138,10 +138,19 @@ intelligence. It was wiring."
 storage server. Not the same Wi-Fi, not a cable, not a paid cloud sitting in the middle. My phone can
 be on mobile data in another city and it still works."
 
-**On camera (storage server — pay it here or cut it):** "And the storage server — I bought that
-because [REASON]. Everything she fetches, saves or backs up lands there instead of on my desktop."
+**On camera:** "And the storage server — I bought that for one specific reason. My laptop isn't
+always on. My phone isn't always reachable. And that can happen any time, without warning.
+So everything syncs to that server."
 
-> **Shoot note:** fill in the real reason or delete these two sentences. Do not tease it.
+**On-screen text:** `LAPTOP OFF · PHONE UNREACHABLE` → `SHE STILL HAS EVERYTHING`
+
+**On camera:** "Which means she's never asking a *device* for a file. She asks the server.
+She can get anything, any time — even when the machine it came from is dead."
+
+> **Film this as a test, it's cheap and it lands:** shut the laptop lid on camera, or switch the
+> phone off and show the screen go black. Then ask her for a file that lives on it. She returns it.
+> That one shot proves the whole point of the server in about fifteen seconds, and it's the kind of
+> thing a viewer can't explain away — the device is visibly off in frame.
 
 ### 2:10-3:40 — The PC and the browser
 
@@ -397,7 +406,7 @@ Test 1 against 3 with YouTube's native Test & Compare. Title 2 is the safe fallb
 > 0:00 My AI called me
 > 0:25 How can you call it Jarvis if it isn't connected to everything?
 > 1:00 What she actually came with
-> 1:25 Tailscale — connecting all of it
+> 1:25 Tailscale, and why I bought a storage server
 > 2:10 Giving her my PC and my browser
 > 3:40 The phone problem, and the repo that fixed it
 > 5:50 Building her an office that shows real work
@@ -435,6 +444,7 @@ while the approved TTS voice is still unavailable in the VM and edge-tts is bloc
 - [ ] Ops Deck live on 8787, heartbeat and brain-feed sync running.
 - [ ] Phone on mobile data, PC on Wi-Fi — required for the Tailscale and phone claims.
 - [ ] Tailscale device list ready to show on screen.
+- [ ] A file that lives only on the laptop or phone, ready to request with the device switched off.
 - [ ] Screen recorder running for the whole session.
 
 **Shots**
@@ -442,6 +452,7 @@ while the approved TTS voice is still unavailable in the VM and edge-tts is bloc
 - [ ] **The incoming call** — phone on desk, ringing, `Coco calling`, pick-up, her voice. Priority shot.
 - [ ] Failed call attempts, from the logs.
 - [ ] Tailscale device list / connection diagram.
+- [ ] **Lid-shut test:** close the laptop (or power the phone off) in frame, then ask her for a file from it and receive it.
 - [ ] Windows MCP driving an app; agent browser opening itself and working.
 - [ ] NectarLink repo on screen, then the customisation diff.
 - [ ] Phone + monitor two-shot, no cable in frame. Photo fetch with timer. Message send, arriving.
