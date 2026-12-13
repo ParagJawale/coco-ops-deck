@@ -82,7 +82,15 @@ teased for later.
 ### 0:00-0:12 — Cold open: she calls me
 
 *No logo. No title. No music for the first four seconds. Phone face-up on the desk. It rings.
-Screen reads* `Coco calling`. *Pick up. Her voice, out loud, asking for something real.*
+Screen shows the real incoming-call state —* `Coco is calling` *over her avatar, with* **Answer**
+*and* **Decline**. *Hit Answer. Her line appears on screen as she speaks it.*
+
+> **Use the ringing frame from the 12 Dec 00:07 recording.** It is the only take that shows the
+> Answer/Decline state before pickup, and that pre-pickup moment is the hook — a phone deciding to
+> ring is a stronger image than a call already in progress.
+>
+> **The muted problem is already solved and I was wrong to flag it:** the call screen prints her
+> sentence as text, live, under the timer. The app is its own caption track. No caption work needed.
 
 **On-screen text:** `MY AI ASSISTANT JUST CALLED ME` → `I DIDN'T ASK IT TO`
 
@@ -283,23 +291,75 @@ text-to-speech out of this path on purpose. If it isn't her, it doesn't ship."
 call *me*, when **she** needs something. Not a notification. Not a badge I'll see in four hours.
 A phone call."
 
-**VO:** "So we researched it and we built it. And it failed. A lot."
+**VO:** "So we researched it and we built it. And then it broke, in four different ways,
+across one evening."
 
-*Show the failed attempts. This is the honest beat inside the best section — do not skip it.*
+*Now the failures, in order. Each one is a real artifact on screen — do not paraphrase these,
+show them.*
 
-**On camera:** "It failed many times. [Name the specific failures.]"
+**Failure 1 — the crash.** *Red stack trace, full screen.*
+
+**On-screen text:** `11 DEC, 19:57:53` → `StackOverflowError — stack size 8188KB`
+
+**On camera:** "The speech recogniser hit an error. So the error handler restarted it. Which
+errored. Which called the error handler. Which restarted it."
+
+*Let the repeating line in the trace sit on screen — `onError:172`, over and over.*
+
+**On camera:** "Look at the stack. Same line, again and again, until eight megabytes of stack
+ran out and the app died. I wrote a loop by accident and my phone found it for me."
+
+**Failure 2 — she could talk, I couldn't.** *The call screen with the grey subtitle.*
+
+**On-screen text:** `Microphone permission needed for talkback`
+
+**On camera:** "Next one. The call connects, she speaks, and I can't answer — because I never
+granted the microphone permission for talkback. So she's on the phone to a wall."
+
+**Failure 3 — the wrong language.** *The call screen with the error line.*
+
+**On-screen text:** `That speech language is not available on this phone`
+
+**On camera:** "She speaks English, Hindi and Marathi. My phone did not have the pack installed
+for the one she picked. So she was speaking a language my own phone couldn't hear."
+
+**Failure 4 — it just couldn't catch me.** *The 23:11 take, status cycling.*
+
+**On-screen text:** `Coco is speaking…` → `Listening… speak now` → `Didn't catch that. Listening again…`
+
+**On camera:** "And then the honest, boring one. It could hear that I said something.
+It could not work out what."
+
+*Beat. Change of pace. This is the turn.*
+
+**On camera:** "So here's what we actually changed."
+
+*Coco's own fix list on screen, from the chat. Read them out.*
+
+**On-screen text, as said:**
+`LAST WORKING LANGUAGE FIRST — stop wasting seconds on the failing model`
+`SCREEN SAYS "PREPARING TO LISTEN", THEN "LISTENING, SPEAK NOW"`
+`MIC BAR MOVES WHEN IT HEARS YOU`
+`LONGER SENTENCE WINDOW, FASTER RETRY`
+
+**On camera:** "And the second one is the one I care about. The screen now tells the truth about
+what it's doing. 'Preparing to listen' is not the same as 'listening', and if you lie about the
+difference, the person talks into a gap and thinks the machine is broken. It wasn't broken.
+It just wasn't honest about when it was ready."
 
 *Then the working call. Full, uncut, start to finish.*
 
-**On-screen text:** `SHE CALLS ME WHEN SHE NEEDS AN APPROVAL` → `OR SOMETIMES JUST TO TALK`
+**On-screen text:** `You: hello coco` → `Noted. I will send you the details in chat.` → `You: okay we can hang up`
+
+**On camera:** "She rang me. She said her piece. I answered out loud, she understood me, she
+confirmed it, and I told her to hang up. Both directions. On a call she started."
 
 **On camera:** "Now she calls me whenever she needs urgent help. And sometimes just to chat.
 Think about what that changes. Every other assistant in the world sits there waiting to be asked.
 Mine starts the conversation."
 
-> **Shoot note:** this is the most important ninety seconds in the video. Film the real call, do not
-> re-enact it. If the only usable take is a re-enactment, say on camera that it's a re-enactment of a
-> real call and show the log timestamp of the original.
+> **You already have all of this on tape.** See the footage inventory below — including one audio
+> problem that has to be fixed before this section can be cut.
 
 ### 10:30-11:20 — Claude and Coco talk to each other
 
@@ -373,7 +433,8 @@ Corrected for the two new facts. Say these on camera.
 - [x] ~~No trained wake model~~ — **now trained on Pollar's phrase, deployed, working.** Say so.
 - [x] ~~She can only be called, not call~~ — **outbound calling works.** It is the lede.
 - [ ] Wake-to-first-word latency: state the real current number. Target is 1.5s local / 2.5s cloud.
-- [ ] The calling feature failed repeatedly before it worked — name the failures, don't generalise.
+- [x] The calling failures are now named and on screen: stack overflow, mic permission, missing
+      language pack, recognition misses. All four shown, not summarised.
 - [ ] MCP Phase 3 and Phase 4 not started.
 - [ ] The attach retry needs the target window maximised and in the foreground. Unfixed.
 - [ ] The desk companion does not exist yet — parts arrived 6 Dec, nothing assembled.
@@ -422,7 +483,9 @@ Test 1 against 3 with YouTube's native Test & Compare. Title 2 is the safe fallb
 
 One wow moment, under 60 seconds, no explanation, must work muted.
 
-1. **"My AI called me"** — the phone ringing, `Coco calling`, pick up, her asking. **This is the one.** Post first.
+1. **"My AI called me"** — the ringing Answer/Decline frame, pick up, her line printing on screen,
+   then "You: hello coco" and her reply. **This is the one.** Post first. The on-screen text means it
+   works muted with no caption work.
 2. **"I trained my own wake word"** — 13 false wakes in silence, then the trained model answering. Before/after.
 3. **"She's waiting for my permission"** — the Ops Deck gate, task held, approval, cheer. 20 seconds.
 4. **"It failed for 54 minutes"** — timestamps running, then the hand-sent files. Teaser for the episode.
@@ -433,12 +496,54 @@ while the approved TTS voice is still unavailable in the VM and edge-tts is bloc
 
 ---
 
-## 8. Shooting checklist
+## 8. Footage you already have — and the one problem with it
+
+Three screen recordings and three screenshots, supplied 13 Dec. Between them they cover the whole
+calling arc. **Check the audio column before planning the edit.**
+
+| File | When | Length | Audio | What's in it |
+|---|---|---|---|---|
+| `screen-20261211-230719.mp4` | 11 Dec 23:07 | 58s | **none at all** | **The win.** Two-way: "You: hello coco" → "Noted. I will send you the details in chat." → "You: okay we can hang up" |
+| `screen-20261211-231107.mp4` | 11 Dec 23:11 | 43s | **yes, real** (mean −28.6 dB) | The retry. Status cycling through "Coco is speaking…", "Listening… speak now", "Didn't catch that. Listening again…" |
+| `screen-20261212-000723.mp4` | 12 Dec 00:07 | 71s | **track present but digitally silent** (−91 dB) | **Best visuals.** Answer/Decline ringing frame, live mic bar, "Listening — speak now", two-way, and Coco's fix list |
+
+Screenshots: the `StackOverflowError` trace (11 Dec 19:57:53), the `Microphone permission needed for
+talkback` call, and the `That speech language is not available on this phone` call. All three are
+usable as-is — red-on-dark trace reads instantly, and the grey error line under each call is legible.
+
+### The problem
+
+**Your best-looking take has no sound, and your only take with sound is the one where it fails.**
+
+- 00:07 is the take you want on screen — it has the ringing state, the moving mic bar, the honest
+  status line and the two-way exchange. Its audio track exists but is pure digital silence, so the
+  screen recorder captured nothing. Her voice is not on it.
+- 23:07, the cleanest two-way, has no audio stream whatsoever.
+- 23:11 is the only file with her actual voice on it, and it's the take that says
+  "Didn't catch that."
+
+So as it stands you can cut a convincing *failure* section with sound, and a convincing *success*
+section only as silent screen capture. For the emotional peak of the episode — she rings, you
+answer, she speaks in her own voice — that is the wrong way round.
+
+### The fix, and it's cheap
+
+**Record one more call with audio capture enabled**, before you shoot anything else. On the Android
+recorder that means setting the source to include device audio and microphone, not "no audio". Run
+the same reliability test that worked at 00:07. Sixty seconds of footage.
+
+If that call can't be re-run before the shoot, the fallback is honest and still works: use the silent
+00:07 footage for the visuals, say on camera that the screen recorder didn't capture the audio on the
+night, and dub nothing. Do **not** lay her voice from a different take under it and let people assume
+it's the same call. The entire positioning of this episode is that the proof is checkable.
+
+## 9. Shooting checklist
 
 **Must be true before rolling**
 
 - [ ] Trained wake model loaded and answering. Confirm by ear.
-- [ ] Outbound calling working — and a real call captured, not re-enacted.
+- [ ] **A fresh outbound call recorded WITH audio capture on** — this is the gap in the existing
+      footage, see section 8. Verify the file has a non-silent audio track before moving on.
 - [ ] Voice push path alive, reply audible from the PC speakers.
 - [ ] Bridge up, `/health` 200. Audit chain verifying clean. One Companion instance only.
 - [ ] Ops Deck live on 8787, heartbeat and brain-feed sync running.
@@ -449,8 +554,8 @@ while the approved TTS voice is still unavailable in the VM and edge-tts is bloc
 
 **Shots**
 
-- [ ] **The incoming call** — phone on desk, ringing, `Coco calling`, pick-up, her voice. Priority shot.
-- [ ] Failed call attempts, from the logs.
+- [ ] **The incoming call, with sound** — ringing Answer/Decline state, pick-up, her voice. Priority shot.
+- [ ] Failed call attempts — already captured, see section 8. Nothing to re-shoot here.
 - [ ] Tailscale device list / connection diagram.
 - [ ] **Lid-shut test:** close the laptop (or power the phone off) in frame, then ask her for a file from it and receive it.
 - [ ] Windows MCP driving an app; agent browser opening itself and working.
