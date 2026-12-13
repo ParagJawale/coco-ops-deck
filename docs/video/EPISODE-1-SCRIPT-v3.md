@@ -173,9 +173,9 @@ open it first. Now she opens her own, and carries on with the job."
 
 **On camera:** "No clicking. No me."
 
-> **Shoot note:** confirm the on-screen tool name. The ecosystem log records `agent-desktop 1.4.0`
-> alongside Windows-MCP 4.2.7; "agent browser" may be a different component. Name on screen what is
-> actually installed.
+> **Shoot note:** the two tool names on screen are **Windows MCP** (drives any app on the PC) and
+> **Agent browser** (drives the browser). Confirmed by Pollar 13 Dec. Say both by name — naming the
+> actual tools is what separates this from a video that says "I gave it access to my computer".
 
 ### 3:40-5:50 — The phone: the NectarLink story
 
