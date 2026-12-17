@@ -104,7 +104,7 @@ on a walk grid, and an `AnimationMixer` that crossfades Coco's clips by what she
 ## Quick start (local)
 
 ```bash
-git clone https://github.com/<you>/coco-ops-deck.git
+git clone https://github.com/ParagJawale/coco-ops-deck.git
 cd coco-ops-deck/server
 DECK_TOKEN=$(openssl rand -hex 24) node deck-server.js
 # → Coco deck on http://127.0.0.1:8787
@@ -295,13 +295,21 @@ coco-ops-deck/
 ├── public/                 # what the server serves
 │   ├── index.html          # the deck (single file)
 │   ├── coco.glb            # Coco: mesh + idle, walking, sitting, waving
-│   └── anims/manifest.json # extra clip/model files to load at start
+│   └── anims/              # extra.glb clips + manifest.json listing files to load
 ├── server/
 │   ├── deck-server.js      # static files + POST /emit + GET /events (SSE)
 │   ├── replay.js           # sample day of events for testing
-│   └── coco_events.py      # emitter for the permission gate
+│   ├── coco_events.py      # emitter for the permission gate
+│   ├── emit.py             # VPS-side emitter used by brain-feed/emit.sh
+│   └── heartbeat.py        # VPS CPU and device-count heartbeat
+├── brain-feed/             # mirrors real agent work and approvals onto the deck
+│   ├── direct.py           # events for work done directly in chat
+│   ├── health.py           # connections panel health probes
+│   ├── emit.sh             # SSHes to the VPS so the token never leaves it
+│   ├── config.py           # loads brain-feed.env (git-ignored, machine-specific)
+│   └── brain-feed.env.example
 ├── tools/
-│   ├── build-coco.mjs      # Mixamo FBX → deck-ready GLB
+│   ├── build-coco.mjs      # Mixamo FBX to deck-ready GLB
 │   └── package.json
 └── docs/media/             # screenshots (video to come)
 ```

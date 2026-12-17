@@ -4,8 +4,17 @@
 The brain-feed sync only sees subagents and approvals, so direct work done
 in chat never reached the deck. This helper is the third source:
   direct.py start <station> "<summary>" [tier]   -> task.start, records it
-  direct.py end [ok]                             -> task.end for current task
+  direct.py end [ok] [deck_id]                   -> task.end for current task
   direct.py status                               -> show current direct task
+
+Only one direct task can be active at a time (single direct-current.json,
+shared across chats). A start while a fresh task is active is refused, so
+callers must check the exit code and the printed deck_id, never hide stderr.
+A task left active over 90 minutes is stale (its chat ended without calling
+end): start closes it first, then starts the new one, instead of silently
+blocking every later task. Passing deck_id to end refuses to close a
+different chat's task. Caught 2026-12-13: a resume fetch never reached the
+deck because a 5-hour-old task was still active and the refusal was hidden.
 
 Direct entries are recorded in the same seen.json the sync uses, with
 source "direct", so the sync re-emits task.start every minute (the deck
@@ -23,6 +32,7 @@ SEEN = os.path.join(CFG["STATE_DIR"], "seen.json")
 CURRENT = os.path.join(CFG["STATE_DIR"], "direct-current.json")
 EMIT = str(Path(__file__).resolve().parent / "emit.sh")
 STATIONS = {"server", "vaultA", "vaultB", "mobile", "hub", "command", "lounge"}
+STALE_AFTER = 90 * 60  # seconds; older active direct task = abandoned
 
 def load(path):
     try:
@@ -43,6 +53,19 @@ def emit(event):
         sys.exit(1)
     print("emitted:", json.dumps(event))
 
+def close_current(cur, ok=True):
+    deck_id = cur["deck_id"]
+    emit({"type": "task.end", "id": deck_id, "summary": cur.get("summary", ""), "ok": ok})
+    seen = load(SEEN)
+    if deck_id in seen:
+        seen[deck_id]["status"] = "ended"
+        save(SEEN, seen)
+    try:
+        os.remove(CURRENT)
+    except FileNotFoundError:
+        pass
+    print("ended:", deck_id, "ok:", ok)
+
 def cmd_start(args):
     if len(args) < 2:
         print("usage: direct.py start <station> \"<summary>\" [tier]", file=sys.stderr); sys.exit(2)
@@ -52,7 +75,14 @@ def cmd_start(args):
     tier = int(args[2]) if len(args) > 2 else 2
     cur = load(CURRENT)
     if cur.get("deck_id"):
-        print(f"a direct task is already active: {cur['deck_id']} ({cur.get('summary')}). End it first.", file=sys.stderr); sys.exit(2)
+        age = int(time.time()) - int(cur.get("started_at") or 0)
+        if age > STALE_AFTER:
+            print(f"closing stale direct task {cur['deck_id']} ({cur.get('summary')}, "
+                  f"active {age // 60} min) before starting the new one", file=sys.stderr)
+            close_current(cur, ok=True)
+        else:
+            print(f"a direct task is already active: {cur['deck_id']} ({cur.get('summary')}, "
+                  f"active {age // 60} min). End it first.", file=sys.stderr); sys.exit(2)
     deck_id = "direct-" + uuid.uuid4().hex[:8]
     emit({"type": "task.start", "id": deck_id, "station": station, "summary": summary, "tier": tier})
     seen = load(SEEN)
@@ -65,20 +95,15 @@ def cmd_start(args):
 
 def cmd_end(args):
     ok = True if not args else args[0].lower() not in ("0", "false", "no", "fail")
+    expect = args[1] if len(args) > 1 else None
     cur = load(CURRENT)
     if not cur.get("deck_id"):
         print("no active direct task", file=sys.stderr); sys.exit(2)
-    deck_id = cur["deck_id"]
-    emit({"type": "task.end", "id": deck_id, "summary": cur.get("summary", ""), "ok": ok})
-    seen = load(SEEN)
-    if deck_id in seen:
-        seen[deck_id]["status"] = "ended"
-        save(SEEN, seen)
-    try:
-        os.remove(CURRENT)
-    except FileNotFoundError:
-        pass
-    print("ended:", deck_id, "ok:", ok)
+    if expect and expect != cur["deck_id"]:
+        print(f"refusing to end {cur['deck_id']} ({cur.get('summary')}): "
+              f"caller expected {expect}, that task belongs to another chat", file=sys.stderr)
+        sys.exit(2)
+    close_current(cur, ok=ok)
 
 def cmd_status(args):
     print(json.dumps(load(CURRENT), indent=2) or "no active direct task")
